@@ -4,11 +4,6 @@ resolve_experiment() {
     return 1
   fi
   case "$1" in
-    mnist|cifar)
-		module="experiments.images.run"
-		ARGS=(--dataset "$1" --epochs 50 --batch-size 256 --t-max 1.0 --seed 42 --runs 5)
-    lambdas=(0.0001 0.001 0.01)
-		;;
     g[1-9])
 		module="experiments.annuli.annuli"
 		ARGS=(--dim "${1#g}" --epochs 100 --batch-size 256 --t-max 1.0 --seed 42 --runs 10)

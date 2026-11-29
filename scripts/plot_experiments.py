@@ -28,7 +28,7 @@ def series_order(key):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("experiment", help="e.g. annuli1d, mnist; globs {model}_{exp}_{lam}.csv")
+    p.add_argument("experiment", help="e.g. annuli1d, annuli2d; globs {model}_{exp}_{lam}.csv")
     p.add_argument("--results-dir", default="results")
     p.add_argument("--outdir", default="plots")
     args = p.parse_args()
