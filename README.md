@@ -32,10 +32,10 @@ This creates a virtual environment in `.venv/` and installs the locked
 dependencies from `uv.lock`. Run commands with `uv run`, e.g.:
 
 ```bash
-uv run python scripts/plot_experiments.py results/ait_mnist_0.001.csv results/node_mnist_0.csv
+uv run python -m scripts.plot_experiments annuli2d
 ```
 
-The experiment scripts below use `uv run --no-sync`, so they respect
+The Makefile and experiment scripts use `uv run --no-sync`, so they respect
 whichever extras you synced with (a plain `uv run` would re-sync without the
 `cuda` extra and uninstall the GPU wheels).
 
@@ -47,16 +47,19 @@ pip install -e .
 
 ## Reproduce the experiments:
 
-```bash
-# Make the scripts executable
-chmod +x experiments/run_ait.sh
-chmod +x experiments/run_node.sh
+Set up the environment once (add `CUDA=1` for GPU support), then train the
+NODE baseline and the AIT-NODE lambda sweep and draw the plots:
 
-# Run the experiments
-./experiments/run_ait.sh g2
-./experiments/run_node.sh g2
+```bash
+make setup
+make reproduce      # default experiments: g1 g2
+make reproduce g2   # a single experiment: g<dim>, for dim 1-9
 ```
 
+`make train` and `make plot` run each step on its own and take the same
+experiment names. This overwrites the matching files in `results/`, `models/`
+and `plots/`. The plots drawn for each experiment are listed in
+`experiments/resolve_experiment.sh`.
 
 ## Citation
 
