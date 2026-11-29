@@ -26,7 +26,9 @@ class VecODEModel(eqx.Module):
         if model == "ait":
             self.ode = AITNeuralODE(
                 f,
-                MLPHaltUnit(k[1], dim, width, time_dependent=time_dependent),
+                MLPHaltUnit(
+                    k[1], dim, t_max, width=width, time_dependent=time_dependent
+                ),
                 t_max=t_max,
                 dense=dense,
                 save_interval=save_interval,
