@@ -1,0 +1,38 @@
+Following Eq. 12 of \citep{chen2019neuralordinarydifferentialequations}, we have that
+
+\begin{equation}
+    \dfrac{d \mathcal{\hat{L}}}{d \Theta} = v^T\dfrac{\partial z(T^*)}{\partial \Theta}
+\end{equation}
+\begin{equation}
+    v = \dfrac{d\hat{\mathcal{L}}}{dT^*}\left[\dfrac{-dg_{root}(T^*, z_0,t_0, \Theta)^{-1}}{dt} \dfrac{\partial g(T^*, z(T^*)}{\partial z}\right]+ \dfrac{\partial \hat{\mathcal{L}}}{\partial z(T^*)}.
+\end{equation}
+
+where \(dg_{root}(t,z_0,t_0,\Theta) = g(t, ODESolve(z_0,F,t_0,t,\Theta))\).
+
+We have that
+\begin{equation} 
+    \dfrac{d\hat{\mathcal{L}}}{dT^*} = \lambda + \left(\dfrac{\partial \mathcal{L}}{\partial \bar{x}}\right)^T\tilde{h}(x(T^*), T^*, \psi)x(T^*)
+\end{equation}
+\begin{equation}
+    -\dfrac{dg_{root}(T^*, z_0,t_0, \Theta)^{-1}}{dt} \dfrac{\partial g(T^*, z(T^*)}{\partial z} = \begin{bmatrix}
+        0 \\-\dfrac{1}{\tilde{h}(x(T^*), T^*, \psi)} \\0
+    \end{bmatrix}
+\end{equation}
+\begin{equation}
+    \dfrac{\partial\hat{\mathcal{L}}}{\partial z(T^*)} = \begin{bmatrix}
+        0 \\
+        0 \\
+        \dfrac{\partial \mathcal{L}}{\partial \bar{x}(T^*)}
+    \end{bmatrix}.
+\end{equation}
+So
+\begin{equation}
+    v = \begin{bmatrix}
+        0 \\
+        -\dfrac{1}{\tilde{h}(x(T^*), T^*, \psi)} \dfrac{d\hat{\mathcal{L}}}{dT^*} \\
+        \dfrac{\partial \mathcal{L}}{\partial \bar{x}(T^*)}
+    \end{bmatrix}.
+\end{equation}
+
+The vector-Jacobian product (VJP) necessary to calculate \(\dfrac{d \mathcal{\hat{L}}}{d \Theta}\) can be computed with a single \(ODESolve\) \citep{chen2021learningneuraleventfunctions}.
+This proves that our approach is differentiable.

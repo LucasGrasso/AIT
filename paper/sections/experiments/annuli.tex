@@ -1,0 +1,47 @@
+It was proven by \cite{dupont2019augmentedneuralodes} that Neural ODEs cannot represent the reflection map, or more generally, for \(r_1<r_2<r_3\) and d \(\in \mathbb{N}\), a NODE cannot represent \(g^{(d)}_{r_1,r_2,r_3} \):
+
+\begin{equation}
+    \begin{aligned}
+        &g^{(d)}_{r_1,r_2,r_3} : \mathbb{R}^d \rightarrow \mathbb{R}\\
+        &g^{(d)}_{r_1,r_2,r_3}(x) = \begin{cases}
+            1 &\quad \text{if }||x|| \leq r_1 \\
+            -1 &\quad \text{if }r_2 \leq ||x|| \leq r_3 .
+        \end{cases}
+    \end{aligned}
+\end{equation}
+
+It was discussed at \cite{massaroli2021dissectingneuralodes}, that an Adaptive-Depth Neural ODE can learn \(g_1\) without intersecting flows. We test that hypothesis with our AIT-NODE, given that is a more general approach to a Depth-Adaptive Neural ODE because integration time depends on the whole state trajectory in AIT.
+For the following experiments we used \(r_1=0.5, r_2=1, r_3=1.5\) and defined \(f\) as a depth 2 MLP with a hidden dimension of 64. The tanh activation function was used. \(h\) was defined similarly but with depth 1. The time was concatenated to the state. All experiments were ran 10 times, for 100 epochs, with 1000 points in the inner annulus and 2000 on the outer. Smooth \(L^1\) loss was used for training and models were scored using sign-accuracy. A Batch size of 256 was used.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{assets/annuli1d.png}
+    \caption{
+    \(g^{(1)}\) training curves. Bold lines show the mean over runs and faint ones represent each individual run. \textbf{Left:} task loss training curves. \textbf{Middle:} solver steps versus epochs. \textbf{Right:} solver steps versus task loss.
+    }
+    \label{fig:annuli1d}
+\end{figure}
+
+It can be seen in \hyperref[fig:annuli1d]{Fig. \ref{fig:annuli1d}} that despite being initialisation-specific, \textit{AIT-NODEs} can learn \(g^{(1)}\), whilst NODEs do not. This shows the representation capabilities of the \textit{AIT-NODE} and supports what has been discussed at \cite{massaroli2021dissectingneuralodes}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{assets/annuli2d.png}
+    \caption{
+    \(g^{(2)}\) training curves. Bold lines show the mean over runs and faint ones represent each individual run. \textbf{Left:} task loss training curves. \textbf{Middle:} solver steps versus epochs. \textbf{Right:} solver steps versus task loss.
+    }
+    \label{fig:annuli2d}
+\end{figure}
+
+Regarding \(g^{(2)}\), Vanilla NODEs can approximate the function but at doing so require more solver steps. (\hyperref[fig:annuli2d]{Fig. \ref{fig:annuli2d}}). Observe that the model chooses to integrate longer on the "trapped" inner class (\hyperref[fig:annuli2dhaltmap]{Fig. \ref{fig:annuli2dhaltmap}}).
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{assets/halting_maps-annuli2d.png}
+    \caption{
+    \textbf{Left: }\(T*\) heatmap for the inputs of \(g^{(2)}\). \textbf{Right: }Solver steps heatmap for the inputs of \(g^{(2)}\). The best model (decided by score, tie-breaked by loss) of each \(\lambda\) over the 10 runs was used. The decision boundary is drawn in white.
+    }
+    \label{fig:annuli2dhaltmap}
+\end{figure}
+
+
