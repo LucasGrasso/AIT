@@ -19,8 +19,8 @@ def gd(n_inner=1000, n_outer=2000, d=2, r_inner=0.5, r_outer=(1.0, 1.5), rng=Non
 
     inner = sample(n_inner, 0.0, r_inner)
     outer = sample(n_outer, r_outer[0], r_outer[1])
-    x = np.concatenate([inner, outer]).astype(np.float32)
-    y = np.concatenate([-np.ones(n_inner), np.ones(n_outer)]).astype(np.float32)[
+    x = np.concatenate([inner, outer]).astype(np.float64)
+    y = np.concatenate([-np.ones(n_inner), np.ones(n_outer)]).astype(np.float64)[
         :, None
     ]
     return x, y
