@@ -5,6 +5,6 @@ In a discrete setting, algorithms such as Adaptive Computation Time (ACT) \citep
 
 We define a continuous time analogue of ACT, leveraging the mathematical framework of the Neural Event ODE \citep{chen2021learningneuraleventfunctions} and event handling for ODE solvers \citep{SHAMPINE200043}, allowing the network to implicitly determine its own halting time by continuously accumulating a halting probability, governed by a \textit{halting unit} \(h\) whose activation represents the instantaneous rate of halting. Computation terminates dynamically via a threshold-based event function the exact moment this accumulated probability reaches 1. The resulting continuous halting distribution is then used to define a mean-field expected output for the system.
 
-While solving for the minimal compute implies determining the incomputable Kolmogorov complexity of the data (\ref{kolmogorov}), we encourage the network to find solutions with minimal "compute" by introducing a regularization term to the loss function. 
+While solving for the minimal compute implies determining the incomputable Kolmogorov complexity of the data (Appendix~\ref{kolmogorov}), we encourage the network to find solutions with minimal "compute" by introducing a regularization term to the loss function. 
 
-Previous work \citep{chen2021learningneuraleventfunctions} allows for differentiation through event functions, so this allows for the differentiation of our approach (\ref{sec:gradient_analysis}).
+Previous work \citep{chen2021learningneuraleventfunctions} allows for differentiation through event functions, so this allows for the differentiation of our approach (Appendix~\ref{sec:gradient_analysis}).

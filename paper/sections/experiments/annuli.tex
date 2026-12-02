@@ -11,12 +11,12 @@
 \end{equation}
 
 \cite{massaroli2021dissectingneuralodes} showed that adaptive depth can overcome this limitation. AIT-NODE also learns an input-dependent integration time, which depends on the state trajectory.
-For the following experiments we used \(r_1=0.5, r_2=1, r_3=1.5\) and defined \(f\) as a depth 2 MLP with a hidden dimension of 64. The tanh activation function was used. \(h\) was defined similarly but with depth 1. The time was concatenated to the state. All experiments were ran 10 times, for 100 epochs, with 1000 points in the inner annulus and 2000 on the outer. Smooth \(L^1\) loss was used for training and models were scored using sign-accuracy.
+For the following experiments we used \(r_1=0.5, r_2=1, r_3=1.5\) and defined \(f\) as a depth 2 MLP with a hidden dimension of 64. The tanh activation function was used. \(h\) was defined similarly but with depth 1. The time was concatenated to the state. All experiments were run 10 times, for 100 epochs, with 1000 points in the inner annulus and 2000 on the outer. Smooth \(L^1\) loss was used for training and models were scored using sign-accuracy.
 A Batch size of 256 was used. We set \(T_{\max}=1\).
 
 \begin{figure}
     \centering
-    \includegraphics[width=\linewidth]{../plots/annuli1d.png}
+    \includegraphics[width=\linewidth]{annuli1d.png}
     \caption{
     \(g^{(1)}\) training curves. Bold lines show the mean over runs and faint ones represent each individual run. \textbf{Left:} task loss training curves. \textbf{Middle:} solver steps versus epochs. \textbf{Right:} solver steps versus task loss.
     }
@@ -27,7 +27,7 @@ A Batch size of 256 was used. We set \(T_{\max}=1\).
 
 \begin{figure}
     \centering
-    \includegraphics[width=\linewidth]{../plots/annuli2d.png}
+    \includegraphics[width=\linewidth]{annuli2d.png}
     \caption{
     \(g^{(2)}\) training curves. Bold lines show the mean over runs and faint ones represent each individual run. \textbf{Left:} task loss training curves. \textbf{Middle:} solver steps versus epochs. \textbf{Right:} solver steps versus task loss.
     }
@@ -38,9 +38,9 @@ For \(g^{(2)}\), although standard NODEs cannot represent the function exactly o
 
 \begin{figure}
     \centering
-    \includegraphics[width=\linewidth]{../plots/halting_maps-annuli2d.png}
+    \includegraphics[width=\linewidth]{halting_maps-annuli2d.png}
     \caption{
-    \textbf{Left: }\(T*\) heatmap for the inputs of \(g^{(2)}\). \textbf{Right: }Solver steps heatmap for the inputs of \(g^{(2)}\). The best model (decided by score, tie-breaked by loss) of each \(\lambda\) over the 10 runs was used. The decision boundary is drawn in white.
+    \textbf{Left: }\(T^*\) heatmap for the inputs of \(g^{(2)}\). \textbf{Right: }Solver steps heatmap for the inputs of \(g^{(2)}\). The best model (decided by score, tie-breaked by loss) of each \(\lambda\) over the 10 runs was used. The decision boundary is drawn in white.
     }
     \label{fig:annuli2dhaltmap}
 \end{figure}

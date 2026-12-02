@@ -1,4 +1,4 @@
-As before mentioned, our goal is to limit computation on NODEs, so we introduce a regularization term to the loss function that is related to our computation cost measure, \(T^*\). Given inputs \(X=(x_1,\cdots,x_K)\) and labels \(Y=(y_1,\cdots,y_K)\) we define the ponder cost of \(X\) as the mean integration time:
+As mentioned before, our goal is to limit computation on NODEs, so we introduce a regularization term to the loss function that is related to our computation cost measure, \(T^*\). Given inputs \(X=(x_1,\cdots,x_K)\) and labels \(Y=(y_1,\cdots,y_K)\) we define the ponder cost of \(X\) as the mean integration time:
 \begin{equation}
     \mathcal{T}(X, \Theta) = \frac{1}{K}\sum^{K}_{i=1}T^*_{x_i}.
 \end{equation}
@@ -6,7 +6,7 @@ We then introduce a \textit{ponder penalty} hyper-parameter \(\lambda \in \mathb
 \begin{equation}
     \mathcal{\hat{L}}(X,\Theta) = \mathcal{L}(X,\Theta) + \lambda \mathcal{T}(X, \Theta).
 \end{equation}
-Were \(\mathcal{L}\) represents the task loss and both \(\mathcal{L}\) and \(\mathcal{T}\) are evaluated against \(\bar{x}(T^*)\).
+Where \(\mathcal{L}\) represents the task loss and both \(\mathcal{L}\) and \(\mathcal{T}\) are evaluated against \(\bar{x}(T^*)\).
 
 Positivity of \(h\) alone does not guarantee that \(A\) reaches 1 (the integral of \(h\) may converge to a value below 1). Moreover, it can be desirable to bound the maximum integration time to a constant \(T_{max}\). We have that:
 \begin{equation}

@@ -51,8 +51,8 @@ value (mean field) under this distribution:
 \end{equation}
 To prevent the network from \textit{pondering} indefinitely, the computational cost is penalised.
 The \textit{ponder} cost at step $k$ is defined as $\rho_k = N(k) + R(k)$ and added to the loss
-through a hyperparameter $\tau \geq 0$:
+through a hyperparameter $\lambda \geq 0$:
 \begin{equation}
-    \hat{\mathcal{L}} = \mathcal{L} + \tau \sum_{k=1}^{K} \rho_k .
+    \hat{\mathcal{L}} = \mathcal{L} + \lambda \sum_{k=1}^{K} \rho_k .
 \end{equation}
 ACT is deterministic and differentiable.
