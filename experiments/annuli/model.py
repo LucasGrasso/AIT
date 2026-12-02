@@ -20,7 +20,12 @@ class VecODEModel(eqx.Module):
         time_dependent=True,
         dense=False,
         save_interval=0.1,
+        readout=None,
+        terminate=True,
+        normalize=False,
     ):
+        if model != "ait" and (readout, terminate, normalize) != (None, True, False):
+            raise ValueError("readout, terminate and normalize only apply to AIT")
         k = jax.random.split(key, 3)
         f = MLPField(k[0], dim, width, time_dependent=time_dependent)
         if model == "ait":
@@ -32,6 +37,9 @@ class VecODEModel(eqx.Module):
                 t_max=t_max,
                 dense=dense,
                 save_interval=save_interval,
+                readout=readout or "meanfield",
+                terminate=terminate,
+                normalize=normalize,
             )
         else:
             self.ode = NeuralODE(f, T=t_max, dense=dense, save_interval=save_interval)

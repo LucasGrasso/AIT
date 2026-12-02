@@ -19,6 +19,8 @@ class AITNeuralODE(eqx.Module):
     save_interval: float = eqx.field(static=True)
     stepsize_controller: dfx.AbstractStepSizeController = eqx.field(static=True)
     readout: Readout = eqx.field(static=True, default=Readout.MEANFIELD)
+    terminate: bool = eqx.field(static=True, default=True)
+    normalize: bool = eqx.field(static=True, default=False)
     solver: dfx.AbstractSolver = eqx.field(static=True, default=dfx.Tsit5())
 
     def __init__(
@@ -34,12 +36,21 @@ class AITNeuralODE(eqx.Module):
         readout=Readout.MEANFIELD,
         solver=None,
         stepsize_controller=None,
+        terminate=True,
+        normalize=False,
     ):
+        """terminate=False drops the halting event and integrates to t_max, so
+        A(t_max) >= 1 rather than exactly 1; it needs the mean-field readout,
+        since the endpoint would then ignore h altogether. normalize=True divides
+        the mean field by A at the end, a true average even without the event."""
         self.f, self.h = f, h
+        self.terminate, self.normalize = terminate, normalize
         self.t_max, self.tol = t_max, tol
         self.dt0, self.max_steps = dt0, max_steps
         self.dense, self.save_interval = dense, save_interval
         self.readout = Readout(readout)
+        if not terminate and self.readout is not Readout.MEANFIELD:
+            raise ValueError("terminate=False needs the mean-field readout")
         if solver is not None:
             self.solver = solver
         if stepsize_controller is not None:
@@ -59,9 +70,10 @@ class AITNeuralODE(eqx.Module):
         return 1.0 - y[1]
 
     def _process_output_state(self, ys):
-        x, _, xbar = ys
-        final = xbar if self.readout is Readout.MEANFIELD else x
-        return final[-1]
+        x, A, xbar = ys
+        if self.readout is Readout.MEANFIELD:
+            return xbar[-1] / A[-1] if self.normalize else xbar[-1]
+        return x[-1]
 
     def _saveat(self):
         if self.dense:
@@ -71,7 +83,11 @@ class AITNeuralODE(eqx.Module):
 
     def _solve_one(self, x0, args=None):
         state0 = (x0, jnp.zeros(()), jnp.zeros_like(x0))
-        event = dfx.Event(self._cond, optx.Newton(rtol=self.tol, atol=self.tol))
+        event = (
+            dfx.Event(self._cond, optx.Newton(rtol=self.tol, atol=self.tol))
+            if self.terminate
+            else None
+        )
         sol = dfx.diffeqsolve(
             dfx.ODETerm(self._vector_field),
             self.solver,
