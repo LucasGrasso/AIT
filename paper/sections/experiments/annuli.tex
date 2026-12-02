@@ -11,8 +11,8 @@
 \end{equation}
 
 \cite{massaroli2021dissectingneuralodes} showed that adaptive depth can overcome this limitation. AIT-NODE also learns an input-dependent integration time, which depends on the state trajectory.
-For the following experiments we used \(r_1=0.5, r_2=1, r_3=1.5\) and defined \(f\) as a depth 2 MLP with a hidden dimension of 64. The tanh activation function was used. \(h\) was defined similarly but with depth 1. The time was concatenated to the state. All experiments were run 10 times, for 100 epochs, with 1000 points in the inner annulus and 2000 on the outer. Smooth \(L^1\) loss was used for training and models were scored using sign-accuracy.
-A Batch size of 256 was used. We set \(T_{\max}=1\).
+For the following experiments we used \(r_1=0.5, r_2=1, r_3=1.5\) and defined \(f\) as a depth 2 MLP with a hidden dimension of 64. The tanh activation function was used. \(h\) was defined similarly but with depth 1. The time was concatenated to the state. A linear readout \(\mathbb{R}^d\to\mathbb{R}\) was applied to the model output (\(\bar{x}(T^*)\) for AIT-NODE and \(x(T)\) for the NODE). All experiments were run 10 times for 100 epochs, each run with a different random initialisation and dataset. Each dataset has a training and a test set, sampled independently and uniformly in volume from the same distribution, with 1000 points in the inner ball (\(\|x\|\leq r_1\)) and 2000 in the outer annulus (\(r_2\leq\|x\|\leq r_3\)) each. Smooth \(L^1\) loss was used for training and models were scored using sign-accuracy on the test set.
+A batch size of 256 was used. We set \(T_{\max}=1\). The NODE baseline uses the same vector field \(f\), readout, loss, optimizer, batch size, solver and number of epochs as AIT-NODE, with a fixed integration time \(T=T_{\max}=1\) (and no halting unit or ponder penalty).
 
 \begin{figure}
     \centering
