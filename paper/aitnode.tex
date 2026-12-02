@@ -107,7 +107,7 @@
 
 
 \begin{abstract}
-  This work introduces \textit{Adaptive Integration Time} (AIT), a method that allows Neural Ordinary Differential Equations (NODEs) to dynamically learn the optimal per-input integration time. AIT augments the ODE state with a learned halting unit whose accumulated activation triggers a solver event that terminates integration, yielding a per-input depth of computation. The mechanism is deterministic, differentiable, applicable to any NODE, and trained with a regularization term that encourages less computation.
+  This work introduces \textit{Adaptive Integration Time} (AIT), a method that allows Neural Ordinary Differential Equations (NODEs) to dynamically learn a per-input integration time. AIT augments the ODE state with a learned halting unit whose accumulated activation triggers a solver event that terminates integration, yielding a per-input continuous depth. The mechanism is deterministic, differentiable, applicable to any NODE, and trained with a regularization term that penalizes longer integration times.
 \end{abstract}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
