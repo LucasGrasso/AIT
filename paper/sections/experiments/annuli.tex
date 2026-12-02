@@ -1,71 +1,99 @@
 \cite{dupont2019augmentedneuralodes} showed that standard NODEs with a fixed integration time and an endpoint readout cannot represent the reflection map or, more generally, for \(r_1<r_2<r_3\) and \(d \in \mathbb{N}\), the function \(g^{(d)}_{r_1,r_2,r_3}\):
 
 \begin{equation}
-    \begin{aligned}
-        &g^{(d)}_{r_1,r_2,r_3} : \mathbb{R}^d \rightarrow \mathbb{R}\\
-        &g^{(d)}_{r_1,r_2,r_3}(x) = \begin{cases}
-            -1 &\quad \text{if }||x|| \leq r_1 \\
-            1 &\quad \text{if }r_2 \leq ||x|| \leq r_3 .
-        \end{cases}
-    \end{aligned}
+	\begin{aligned}
+		 & g^{(d)}_{r_1,r_2,r_3} : \mathbb{R}^d \rightarrow \mathbb{R}                \\
+		 & g^{(d)}_{r_1,r_2,r_3}(x) = \begin{cases}
+			                              -1 & \quad \text{if }||x|| \leq r_1            \\
+			                              1  & \quad \text{if }r_2 \leq ||x|| \leq r_3 .
+		                              \end{cases}
+	\end{aligned}
 \end{equation}
 
-\cite{massaroli2021dissectingneuralodes} showed that adaptive depth can overcome this limitation. AIT-NODE also learns an input-dependent integration time, which depends on the state trajectory.
-For the following experiments we used \(r_1=0.5, r_2=1, r_3=1.5\) and defined \(f\) as a depth 2 MLP with a hidden dimension of 64. The tanh activation function was used. \(h\) was defined similarly but with depth 1. The time was concatenated to the state. A linear readout \(\mathbb{R}^d\to\mathbb{R}\) was applied to the model output (\(\bar{x}(T^*)\) for AIT-NODE and \(x(T)\) for the NODE). All experiments were run 10 times for 100 epochs, each run with a different random initialisation and dataset. Each dataset has a training and a test set, sampled independently and uniformly in volume from the same distribution, with 1000 points in the inner ball (\(\|x\|\leq r_1\)) and 2000 in the outer annulus (\(r_2\leq\|x\|\leq r_3\)) each. Smooth \(L^1\) loss was used for training and models were scored using sign-accuracy on the test set.
-A batch size of 256 was used. We set \(T_{\max}=1\). The NODE baseline uses the same vector field \(f\), readout, loss, optimizer, batch size, solver and number of epochs as AIT-NODE, with a fixed integration time \(T=T_{\max}=1\) (and no halting unit or ponder penalty).
+\cite{massaroli2021dissectingneuralodes} showed that adaptive depth can overcome this limitation.
+AIT-NODE also learns an input-dependent integration time, which depends on the state trajectory.
+For the following experiments we used \(r_1=0.5, r_2=1, r_3=1.5\) and defined \(f\) as a depth 2 MLP with a hidden dimension of 64.
+The tanh activation function was used.
+\(h\) was defined similarly but with depth 1.
+The time was concatenated to the state.
+A linear readout \(\mathbb{R}^d\to\mathbb{R}\) was applied to the model output (\(\bar{x}(T^*)\) for AIT-NODE and \(x(T)\) for the NODE).
+All experiments were run 10 times for 100 epochs, each run with a different random initialisation and dataset.
+Each dataset has a training and a test set, sampled independently and uniformly in volume from the same distribution, with 1000 points in the inner ball (\(\|x\|\leq r_1\)) and 2000 in the outer annulus (\(r_2\leq\|x\|\leq r_3\)) each.
+Smooth \(L^1\) loss was used for training and models were scored using sign-accuracy on the test set.
+A batch size of 256 was used.
+We set \(T_{\max}=1\).
+The NODE baseline uses the same vector field \(f\), readout, loss, optimizer, batch size, solver and number of epochs as AIT-NODE, with a fixed integration time \(T=T_{\max}=1\) (and no halting unit or ponder penalty).
 
 \begin{figure}
-    \centering
-    \includegraphics[width=\linewidth]{annuli1d.png}
-    \caption{
-    \(g^{(1)}\) training curves. Bold lines show the mean over runs and faint ones represent each individual run. \textbf{Left:} task loss training curves. \textbf{Middle:} solver steps versus epochs. \textbf{Right:} solver steps versus task loss.
-    }
-    \label{fig:annuli1d}
+	\centering
+	\includegraphics[width=\linewidth]{annuli1d.png}
+	\caption{
+		\(g^{(1)}\) training curves.
+		Bold lines show the mean over runs and faint ones represent each individual run.
+		\textbf{Left:} task loss training curves. \textbf{Middle:} solver steps versus epochs. \textbf{Right:} solver steps versus task loss.
+	}
+	\label{fig:annuli1d}
 \end{figure}
 
-\textit{AIT-NODE}, which combines adaptive halting with a mean-field readout, falls outside the restriction above. It learned \(g^{(1)}\) (at least 99\% test accuracy after 100 epochs) in 4 of 10 runs for \(\lambda \in \{10^{-4}, 10^{-3}, 10^{-1}\}\) and in 5 of 10 runs for \(\lambda = 10^{-2}\), while the NODE baseline did so in none (\hyperref[fig:annuli1d]{Fig. \ref{fig:annuli1d}}).
+\textit{AIT-NODE}, which combines adaptive halting with a mean-field readout, falls outside the restriction above.
+It learned \(g^{(1)}\) (at least 99\% test accuracy after 100 epochs) in 4 of 10 runs for \(\lambda \in \{10^{-4}, 10^{-3}, 10^{-1}\}\) and in 5 of 10 runs for \(\lambda = 10^{-2}\), while the NODE baseline did so in none (\hyperref[fig:annuli1d]{Fig.
+	\ref{fig:annuli1d}}).
 
-To separate the halting event, the readout and the time input, we trained three further AIT variants on \(g^{(1)}\) with the same settings (\hyperref[tab:ablation]{Table \ref{tab:ablation}}). A weighted mean-field readout without halting solved 3 of 10 runs, and halting with an endpoint readout solved 8 or 9, more than the combination used so far. Without time input, adaptive halting with an endpoint readout solved none of 40 runs, as did the fixed-time NODE. Adaptive halting with an endpoint readout therefore solves \(g^{(1)}\) when the vector field and halting unit receive time, but not when they do not. This is consistent with the input-dependent end time acting together with the time input to augment the state.
+To separate the halting event, the readout and the time input, we trained three further AIT variants on \(g^{(1)}\) with the same settings (\hyperref[tab:ablation]{Table \ref{tab:ablation}}).
+A weighted mean-field readout without halting solved 3 of 10 runs, and halting with an endpoint readout solved 8 or 9, more than the combination used so far.
+Without time input, adaptive halting with an endpoint readout solved none of 40 runs, as did the fixed-time NODE.
+Adaptive halting with an endpoint readout therefore solves \(g^{(1)}\) when the vector field and halting unit receive time, but not when they do not.
+This is consistent with the input-dependent end time acting together with the time input to augment the state.
 
 \begin{table}
-    \centering
-    \small
-    \caption{Ablation on \(g^{(1)}\): number of runs (out of 10) with at least 99\% test accuracy after 100 epochs. \emph{Halting} marks whether the event terminates integration at \(T^*\); without it, integration runs to \(T_{\max}\), there is no ponder penalty and a single result is given. The fixed-time mean-field readout is not normalized since \(A(T_{\max})>1\). The first four rows receive \(t\) as input.}
-    \label{tab:ablation}
-    \begin{tabular}{llccccc}
-        \toprule
-        & & & \multicolumn{4}{c}{Solved runs, by \(\lambda\)} \\
-        \cmidrule(lr){4-7}
-        Model & Halting & Readout & \(10^{-4}\) & \(10^{-3}\) & \(10^{-2}\) & \(10^{-1}\) \\
-        \midrule
-        NODE & no & endpoint & \multicolumn{4}{c}{0} \\
-        Fixed-time AIT & no & mean field & \multicolumn{4}{c}{3} \\
-        AIT-NODE & yes & mean field & 4 & 4 & 5 & 4 \\
-        AIT-NODE & yes & endpoint & 9 & 9 & 9 & 8 \\
-        \midrule
-        AIT-NODE, no \(t\) input & yes & endpoint & 0 & 0 & 0 & 0 \\
-        \bottomrule
-    \end{tabular}
+	\centering
+	\small
+	\caption{Ablation on \(g^{(1)}\): number of runs (out of 10) with at least 99\% test accuracy after 100 epochs. \emph{Halting} marks whether the event terminates integration at \(T^*\); without it, integration runs to \(T_{\max}\), there is no ponder penalty and a single result is given.
+		The fixed-time mean-field readout is not normalized since \(A(T_{\max})>1\).
+		The first four rows receive \(t\) as input.
+	}
+	\label{tab:ablation}
+	\begin{tabular}{llccccc}
+		\toprule
+		                         &         &            & \multicolumn{4}{c}{Solved runs, by \(\lambda\)}                                           \\
+		\cmidrule(lr){4-7}
+		Model                    & Halting & Readout    & \(10^{-4}\)                                     & \(10^{-3}\) & \(10^{-2}\) & \(10^{-1}\) \\
+		\midrule
+		NODE                     & no      & endpoint   & \multicolumn{4}{c}{0}                                                                     \\
+		Fixed-time AIT           & no      & mean field & \multicolumn{4}{c}{3}                                                                     \\
+		AIT-NODE                 & yes     & mean field & 4                                               & 4           & 5           & 4           \\
+		AIT-NODE                 & yes     & endpoint   & 9                                               & 9           & 9           & 8           \\
+		\midrule
+		AIT-NODE, no \(t\) input & yes     & endpoint   & 0                                               & 0           & 0           & 0           \\
+		\bottomrule
+	\end{tabular}
 \end{table}
 
 \begin{figure}
-    \centering
-    \includegraphics[width=\linewidth]{annuli2d.png}
-    \caption{
-    \(g^{(2)}\) training curves. Bold lines show the mean over runs and faint ones represent each individual run. \textbf{Left:} task loss training curves. \textbf{Middle:} solver steps versus epochs. \textbf{Right:} solver steps versus task loss.
-    }
-    \label{fig:annuli2d}
+	\centering
+	\includegraphics[width=\linewidth]{annuli2d.png}
+	\caption{
+		\(g^{(2)}\) training curves.
+		Bold lines show the mean over runs and faint ones represent each individual run.
+		\textbf{Left:} task loss training curves. \textbf{Middle:} solver steps versus epochs. \textbf{Right:} solver steps versus task loss.
+	}
+	\label{fig:annuli2d}
 \end{figure}
 
-For \(g^{(2)}\), although standard NODEs cannot represent the function exactly over its whole domain \cite{dupont2019augmentedneuralodes}, they can still approximate it closely on the sampled data: all 10 runs reached at least 99\% test accuracy, using a similar number of solver steps by the end of training as \textit{AIT-NODEs} with \(\lambda \leq 10^{-2}\) (\hyperref[fig:annuli2d]{Fig. \ref{fig:annuli2d}}). In the best run for each \(\lambda\), \textit{AIT-NODE} integrates the ``trapped'' inner class longer, reaching \(T^* \approx T_{\max}\) (\hyperref[fig:annuli2dhaltmap]{Fig. \ref{fig:annuli2dhaltmap}}).
+For \(g^{(2)}\), although standard NODEs cannot represent the function exactly over its whole domain \cite{dupont2019augmentedneuralodes}, they can still approximate it closely on the sampled data: all 10 runs reached at least 99\% test accuracy, using a similar number of solver steps by the end of training as \textit{AIT-NODEs} with \(\lambda \leq 10^{-2}\) (\hyperref[fig:annuli2d]{Fig.
+	\ref{fig:annuli2d}}).
+In the best run for each \(\lambda\), \textit{AIT-NODE} integrates the ``trapped'' inner class longer, reaching \(T^* \approx T_{\max}\) (\hyperref[fig:annuli2dhaltmap]{Fig.
+	\ref{fig:annuli2dhaltmap}}).
 
 \begin{figure}
-    \centering
-    \includegraphics[width=\linewidth]{halting_maps-annuli2d.png}
-    \caption{
-    \textbf{Left: }\(T^*\) heatmap for the inputs of \(g^{(2)}\). \textbf{Right: }Solver steps heatmap for the inputs of \(g^{(2)}\). The best model (decided by score, tie-breaked by loss) of each \(\lambda\) over the 10 runs was used. The decision boundary is drawn in white.
-    }
-    \label{fig:annuli2dhaltmap}
+	\centering
+	\includegraphics[width=\linewidth]{halting_maps-annuli2d.png}
+	\caption{
+		\textbf{Left:} \(T^*\) heatmap for the inputs of \(g^{(2)}\). \textbf{Right:}
+		Solver steps heatmap for the inputs of \(g^{(2)}\).
+		The best model (decided by score, tie-breaked by loss) of each \(\lambda\) over the 10 runs was used.
+		The decision boundary is drawn in white.
+	}
+	\label{fig:annuli2dhaltmap}
 \end{figure}
-
 

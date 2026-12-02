@@ -102,12 +102,12 @@
 
 \begin{document}
 
-
 \maketitle
 
-
 \begin{abstract}
-  This work introduces \textit{Adaptive Integration Time} (AIT), a method that allows Neural Ordinary Differential Equations (NODEs) to dynamically learn a per-input integration time. AIT augments the ODE state with a learned halting unit whose accumulated activation triggers a solver event that terminates integration, yielding a per-input continuous depth. The mechanism is deterministic, differentiable, applicable to any NODE, and trained with a regularization term that penalizes longer integration times.
+	This work introduces \textit{Adaptive Integration Time} (AIT), a method that allows Neural Ordinary Differential Equations (NODEs) to dynamically learn a per-input integration time.
+	AIT augments the ODE state with a learned halting unit whose accumulated activation triggers a solver event that terminates integration, yielding a per-input continuous depth.
+	The mechanism is deterministic, differentiable, applicable to any NODE, and trained with a regularization term that penalizes longer integration times.
 \end{abstract}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -150,8 +150,9 @@ The code to reproduce the results provided in the experiments is available publi
 
 \section{Acknowledgements}
 
-The authors used Claude Opus 4.7 and Claude Opus 4.8 (Anthropic) for coding assistance and coding revisions. All code, results, equations, and conclusions were manually verified by the authors. The authors also thank Facundo Sapienza for helpful discussions.
-
+The authors used Claude Opus 4.7 and Claude Opus 4.8 (Anthropic) for coding assistance and coding revisions.
+All code, results, equations, and conclusions were manually verified by the authors.
+The authors also thank Facundo Sapienza for helpful discussions.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -162,7 +163,6 @@ The authors used Claude Opus 4.7 and Claude Opus 4.8 (Anthropic) for coding assi
 \newpage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
 
 \section{Appendix}
 \input{sections/appendix}

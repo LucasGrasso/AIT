@@ -1,42 +1,45 @@
-Following Eq. 12 of \citep{chen2021learningneuraleventfunctions}, we have that
+Following Eq.
+12 of \citep{chen2021learningneuraleventfunctions}, we have that
 
 \begin{equation}
-    \dfrac{d \mathcal{\hat{L}}}{d \Theta} = v^T\dfrac{\partial z(T^*)}{\partial \Theta}
+	\dfrac{d \mathcal{\hat{L}}}{d \Theta} = v^T\dfrac{\partial z(T^*)}{\partial \Theta}
 \end{equation}
 \begin{equation}
-    v = \dfrac{d\hat{\mathcal{L}}}{dT^*}\left[-\left(\dfrac{d g_{root}(T^*, z_0, t_0, \Theta)}{dt}\right)^{-1} \dfrac{\partial g(T^*, z(T^*))}{\partial z}\right]+ \dfrac{\partial \hat{\mathcal{L}}}{\partial z(T^*)}.
+	v = \dfrac{d\hat{\mathcal{L}}}{dT^*}\left[-\left(\dfrac{d g_{root}(T^*, z_0, t_0, \Theta)}{dt}\right)^{-1} \dfrac{\partial g(T^*, z(T^*))}{\partial z}\right]+ \dfrac{\partial \hat{\mathcal{L}}}{\partial z(T^*)}.
 \end{equation}
 
 where \(g_{root}(t,z_0,t_0,\Theta) = g(t, ODESolve(z_0,F,t_0,t,\Theta))\).
 
 We have that
-\begin{equation} 
-    \dfrac{d\hat{\mathcal{L}}}{dT^*} = \lambda + \left(\dfrac{\partial \mathcal{L}}{\partial \bar{x}}\right)^T\tilde{h}(x(T^*), T^*, \psi)x(T^*)
+\begin{equation}
+	\dfrac{d\hat{\mathcal{L}}}{dT^*} = \lambda + \left(\dfrac{\partial \mathcal{L}}{\partial \bar{x}}\right)^T\tilde{h}(x(T^*), T^*, \psi)x(T^*)
 \end{equation}
 \begin{equation}
-    -\left(\dfrac{d g_{root}(T^*, z_0, t_0, \Theta)}{dt}\right)^{-1} \dfrac{\partial g(T^*, z(T^*))}{\partial z} = \begin{bmatrix}
-        0 \\-\dfrac{1}{\tilde{h}(x(T^*), T^*, \psi)} \\0
-    \end{bmatrix}
+	-\left(\dfrac{d g_{root}(T^*, z_0, t_0, \Theta)}{dt}\right)^{-1} \dfrac{\partial g(T^*, z(T^*))}{\partial z} = \begin{bmatrix}
+		0 \\-\dfrac{1}{\tilde{h}(x(T^*), T^*, \psi)} \\0
+	\end{bmatrix}
 \end{equation}
 \begin{equation}
-    \dfrac{\partial\hat{\mathcal{L}}}{\partial z(T^*)} = \begin{bmatrix}
-        0 \\
-        0 \\
-        \dfrac{\partial \mathcal{L}}{\partial \bar{x}(T^*)}
-    \end{bmatrix}.
+	\dfrac{\partial\hat{\mathcal{L}}}{\partial z(T^*)} = \begin{bmatrix}
+		0 \\
+		0 \\
+		\dfrac{\partial \mathcal{L}}{\partial \bar{x}(T^*)}
+	\end{bmatrix}.
 \end{equation}
 So
 \begin{equation}
-    v = \begin{bmatrix}
-        0 \\
-        -\dfrac{1}{\tilde{h}(x(T^*), T^*, \psi)} \dfrac{d\hat{\mathcal{L}}}{dT^*} \\
-        \dfrac{\partial \mathcal{L}}{\partial \bar{x}(T^*)}
-    \end{bmatrix}.
+	v = \begin{bmatrix}
+		0                                                                         \\
+		-\dfrac{1}{\tilde{h}(x(T^*), T^*, \psi)} \dfrac{d\hat{\mathcal{L}}}{dT^*} \\
+		\dfrac{\partial \mathcal{L}}{\partial \bar{x}(T^*)}
+	\end{bmatrix}.
 \end{equation}
 
-The factor \(1/\tilde{h}(x(T^*), T^*, \psi)\) in \(v\) is the inverse of the rate at which the event function crosses zero, so it is only well behaved if the crossing is transversal. If \(h\) could approach 0 near \(T^*\), the event function would cross zero arbitrarily slowly, \(1/\tilde{h}\) (and with it the gradient) would blow up, and the root \(T^*\) would be extremely sensitive to \(\Theta\). The shift in \(\tilde{h}\) rules this out: since \(\tilde{h} > \frac{1}{T_{max}-t_0}\), we have
+The factor \(1/\tilde{h}(x(T^*), T^*, \psi)\) in \(v\) is the inverse of the rate at which the event function crosses zero, so it is only well behaved if the crossing is transversal.
+If \(h\) could approach 0 near \(T^*\), the event function would cross zero arbitrarily slowly, \(1/\tilde{h}\) (and with it the gradient) would blow up, and the root \(T^*\) would be extremely sensitive to \(\Theta\).
+The shift in \(\tilde{h}\) rules this out: since \(\tilde{h} > \frac{1}{T_{max}-t_0}\), we have
 \begin{equation}
-    0 < \dfrac{1}{\tilde{h}(x(T^*), T^*, \psi)} < T_{max}-t_0,
+	0 < \dfrac{1}{\tilde{h}(x(T^*), T^*, \psi)} < T_{max}-t_0,
 \end{equation}
 so the crossing is always transversal and the entries of \(v\) coming from the event are bounded by \(\left(T_{max}-t_0\right)\left|\frac{d\hat{\mathcal{L}}}{dT^*}\right|\).
 

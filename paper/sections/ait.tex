@@ -1,53 +1,65 @@
 
 Consider a \hyperref[seq:nodes]{NODE}, where \(f:\mathbb{R}^d \times \mathbb{R} \times \mathbb{R}^p \rightarrow \mathbb{R}^d\) is a Neural Network parametrised by \(\theta \in \mathbb{R}^p \).
-We wish to learn the per-input halting or integration time \(T^*\). To do so, we build on the event-handling framework of the Neural Event ODE \citep{chen2021learningneuraleventfunctions}, which provides differentiable integration up to event locations defined by an event function \(g\). Whereas the Neural Event ODE models a sequence of events, each triggering an instantaneous state update, we use this machinery in a restricted form: a single terminal event that halts integration, with no instantaneous jump.
+We wish to learn the per-input halting or integration time \(T^*\).
+To do so, we build on the event-handling framework of the Neural Event ODE \citep{chen2021learningneuraleventfunctions}, which provides differentiable integration up to event locations defined by an event function \(g\).
+Whereas the Neural Event ODE models a sequence of events, each triggering an instantaneous state update, we use this machinery in a restricted form: a single terminal event that halts integration, with no instantaneous jump.
 
-We know nothing \textit{a priori} about the optimal halting time, so we model its instantaneous halting rate as a neural network \(h:\mathbb{R}^d \times \mathbb{R} \times \mathbb{R}^q \rightarrow \mathbb{R}_{> 0}\) parametrized by \(\psi \in \mathbb{R}^q\). We define \(\Theta=\left[\theta, \psi\right]\). The continuous accumulator \(A(x(t),t)\) is the integral of the halting rate:
+We know nothing \textit{a priori} about the optimal halting time, so we model its instantaneous halting rate as a neural network \(h:\mathbb{R}^d \times \mathbb{R} \times \mathbb{R}^q \rightarrow \mathbb{R}_{> 0}\) parametrized by \(\psi \in \mathbb{R}^q\).
+We define \(\Theta=\left[\theta, \psi\right]\).
+The continuous accumulator \(A(x(t),t)\) is the integral of the halting rate:
 
 \begin{equation}
-    A(x(t),t) = \int_{t_0}^th(x(\tau),\tau, \psi) d\tau.
+	A(x(t),t) = \int_{t_0}^th(x(\tau),\tau, \psi) d\tau.
 \end{equation}
 
-This definition is useful because we can include it in an augmented state and accumulate \(A(x(t),t)\) easily, given that \(\dfrac{dA(t)}{dt} = h(x(t),t, \psi)\). Since \(h>0\), \(A\) is continuous and strictly increasing with \(A(t_0)=0\), and can be interpreted as the accumulated halting probability.
+This definition is useful because we can include it in an augmented state and accumulate \(A(x(t),t)\) easily, given that \(\dfrac{dA(t)}{dt} = h(x(t),t, \psi)\).
+Since \(h>0\), \(A\) is continuous and strictly increasing with \(A(t_0)=0\), and can be interpreted as the accumulated halting probability.
 
 Therefore, computation should terminate at the first instant when \(A(x(t),t)\) accumulates to 1, so we define the integration time or halting time of x, \(T^*\) as:
 
 \begin{equation}
-T^* = \inf_{t \geq t_0}\left\{ A(x(t),t) = 1\right\}.
+	T^* = \inf_{t \geq t_0}\left\{ A(x(t),t) = 1\right\}.
 \end{equation}
 
 Therefore, integration must be terminated in a root of the event function \(g(x(t),t)\)
 \begin{equation}
-    g(x(t),t) = 1-A(x(t),t).
+	g(x(t),t) = 1-A(x(t),t).
 \end{equation}
-This can be done via \hyperref[seq:events]{Event handling} in ODE solvers. The parameters \(\phi\) of \(g\) are notationally omitted given that they are empty.
+This can be done via \hyperref[seq:events]{Event handling} in ODE solvers.
+The parameters \(\phi\) of \(g\) are notationally omitted given that they are empty.
 
-While the unconstrained neural network \(h\) is not a probability density function globally (it may integrate to more or less than 1 over \([t_0,\infty)\)), our event function \(g(x(t),t)\) terminates integration at the exact instant where \(A\) reaches 1. Since \(A\) is continuous, nondecreasing, \(A(t_0)=0\) and \(A(T^*)=1\), it is the CDF of a continuous random variable supported on \([t_0, T^*]\), and \(h\) is its probability density function on that interval. We use this halting distribution to define the expected or mean-field output \(\bar{x} = \mathbb{E}_{h}[x] \in \mathbb{R}^d\), following the \hyperref[seq:act]{ACT} paradigm. Defining the expected output over the halting distribution makes sense because it weighs more the states where the model is confident to stop, i.e. closer to an answer.
+While the unconstrained neural network \(h\) is not a probability density function globally (it may integrate to more or less than 1 over \([t_0,\infty)\)), our event function \(g(x(t),t)\) terminates integration at the exact instant where \(A\) reaches 1.
+Since \(A\) is continuous, nondecreasing, \(A(t_0)=0\) and \(A(T^*)=1\), it is the CDF of a continuous random variable supported on \([t_0, T^*]\), and \(h\) is its probability density function on that interval.
+We use this halting distribution to define the expected or mean-field output \(\bar{x} = \mathbb{E}_{h}[x] \in \mathbb{R}^d\), following the \hyperref[seq:act]{ACT} paradigm.
+Defining the expected output over the halting distribution makes sense because it weighs more the states where the model is confident to stop, i.e. closer to an answer.
 
 We then extend the ODE state to a \( \mathbb{R}^{2d+1}\) vector as follows, with the following initial conditions.
 
 \begin{equation}
-    z(t) = \begin{bmatrix}
-        x(t) \\
-        A(x(t),t) \\
-        \bar{x}(t)
-    \end{bmatrix}, \quad \frac{dz(t)}{dt} = F(t)=\begin{bmatrix}
-        f(x(t), t, \theta) \\
-        h(x, t, \psi) \\
-        h(x, t, \psi)x(t)
-    \end{bmatrix}, \quad z(t_0)= \begin{bmatrix}
-        x(t_0)\\
-        0 \\
-        0
-    \end{bmatrix}.
+	z(t) = \begin{bmatrix}
+		x(t)      \\
+		A(x(t),t) \\
+		\bar{x}(t)
+	\end{bmatrix}, \quad \frac{dz(t)}{dt} = F(t)=\begin{bmatrix}
+		f(x(t), t, \theta) \\
+		h(x, t, \psi)      \\
+		h(x, t, \psi)x(t)
+	\end{bmatrix}, \quad z(t_0)= \begin{bmatrix}
+		x(t_0) \\
+		0      \\
+		0
+	\end{bmatrix}.
 \end{equation}
 
 And we can obtain the output \(x\), the accumulated halting probability and the mean-field output \(\bar{x}\), at time \(T^*\) as:
 
 \begin{equation}
-    T^*, z(T^*) = ODESolveEvent(z(t_0), F, g, t_0, \Theta, \emptyset).
+	T^*, z(T^*) = ODESolveEvent(z(t_0), F, g, t_0, \Theta, \emptyset).
 \end{equation}
 
-One can now return the state of the trajectory at the end time, \(x(T^*)\) or the mean-field or expected output over the halting probability distribution (as per \citep{graves2017adaptivecomputationtimerecurrent}) \(\bar{x}(T^*)\). We follow the latter approach in all experiments.
+One can now return the state of the trajectory at the end time, \(x(T^*)\) or the mean-field or expected output over the halting probability distribution (as per \citep{graves2017adaptivecomputationtimerecurrent}) \(\bar{x}(T^*)\).
+We follow the latter approach in all experiments.
 
-We define the \textit{AIT-NODE} as an extended NODE with the AIT method. The proposed method is general so any NODE can be extended. It is deterministic and differentiable \citep{chen2021learningneuraleventfunctions}; see Appendix~\ref{sec:gradient_analysis}.
+We define the \textit{AIT-NODE} as an extended NODE with the AIT method.
+The proposed method is general so any NODE can be extended.
+It is deterministic and differentiable \citep{chen2021learningneuraleventfunctions}; see Appendix~\ref{sec:gradient_analysis}.

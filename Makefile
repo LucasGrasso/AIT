@@ -1,9 +1,16 @@
 # make setup [CUDA=1]
 # make train|plot|reproduce [EXP_NAME]   (default: g1 g2)
+# make format [SENTENCES=0]
+# make paper
 #
 # Experiments and their plots are defined in experiments/resolve_experiment.sh.
+# format runs latexindent (tlmgr install latexindent) on paper/**/*.tex with
+# .latexindent.yaml; SENTENCES=0 only indents and keeps the line breaks.
+# paper builds paper/aitnode.pdf with latexmk, using the figures in plots/.
 
-TARGETS := setup train plot reproduce
+SENTENCES ?= 1
+
+TARGETS := setup train plot reproduce format paper
 EXTRA := $(filter-out $(TARGETS),$(MAKECMDGOALS))
 EXPS := $(or $(EXTRA),g1 g2)
 
@@ -20,6 +27,13 @@ plot:
 	set -e; for e in $(EXPS); do bash experiments/run_plot.sh $$e; done
 
 reproduce: train plot
+
+format:
+	set -e; for f in $$(find paper -name '*.tex'); do latexindent -s -wd -g=/dev/null $(if $(filter 1,$(SENTENCES)),-m) -l=.latexindent.yaml "$$f"; done
+
+# -cd runs inside paper/, which the relative figure and section paths expect.
+paper:
+	latexmk -cd -pdf -interaction=nonstopmode -halt-on-error paper/aitnode.tex
 
 # EXP_NAME reaches make as an extra goal: ignore it, but fail if given alone.
 $(EXTRA):

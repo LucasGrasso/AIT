@@ -1,0 +1,11 @@
+# Indent with tabs
+defaultIndent: "\t"
+
+# Keep only one backup file per .tex file
+onlyOneBackUp: 1
+
+# Line-break rules (applied only with the -m flag)
+modifyLineBreaks:
+  oneSentencePerLine:
+    manipulateSentences: 1
+    removeSentenceLineBreaks: 1

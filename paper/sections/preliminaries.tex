@@ -2,28 +2,31 @@
 
 In models such as residual networks, the hidden state \(z_t \in \mathbb{R}^D\) at layer \(t \in \left\{0, \cdots, T-1 \right\}\) evolves as
 \begin{equation}
-    z_{t+1} = z_t +f(z_t,\theta_t).
+	z_{t+1} = z_t +f(z_t,\theta_t).
 \end{equation}
 
 These iterative updates can be seen as an Euler discretization of the following differential equation (\cite{Haber_2017, ruthotto2018deepneuralnetworksmotivated, chen2019neuralordinarydifferentialequations, lu2020finitelayerneuralnetworks}).
 \begin{equation}
-    \dfrac{dz(t)}{dt}=f(z(t),t,\theta).
+	\dfrac{dz(t)}{dt}=f(z(t),t,\theta).
 \end{equation}
 
 and starting from layer \(z(t_0)\), we can define the output at time T, \(z(T)\) as the solution to a black-box ODE solver \citep{chen2019neuralordinarydifferentialequations}
 \begin{equation}
-    \begin{aligned}
-        z(T) &= ODESolve(z(t_0), f, t_0, T, \theta) \\
-             &= z(t_0) + \int^T_{t_0}f(z(\tau),\tau, \theta)d\tau.
-    \end{aligned}
+	\begin{aligned}
+		z(T) & = ODESolve(z(t_0), f, t_0, T, \theta)                \\
+		     & = z(t_0) + \int^T_{t_0}f(z(\tau),\tau, \theta)d\tau.
+	\end{aligned}
 \end{equation}
 Reverse-mode automatic differentiation of the ODE solutions can be performed via the adjoint method \citep{chen2019neuralordinarydifferentialequations}.
 
 \subsection{Event Handling} \label{seq:events}
 
-Event handling in the context of ODE solutions \citep{SHAMPINE200043}, allows the specification of a termination criterion via an event function. Let \(g(t, z(t), \phi)\) be an event function with \(\phi\) denoting a set of parameters specific to that function. An ODE solver equipped with event handling terminates (halts) integration at the first occurrence of the event function crossing 0. An ODE solver with event handling capabilities outputs:
+Event handling in the context of ODE solutions \citep{SHAMPINE200043}, allows the specification of a termination criterion via an event function.
+Let \(g(t, z(t), \phi)\) be an event function with \(\phi\) denoting a set of parameters specific to that function.
+An ODE solver equipped with event handling terminates (halts) integration at the first occurrence of the event function crossing 0.
+An ODE solver with event handling capabilities outputs:
 \begin{equation}
-       T^*,  z(T^*) = ODESolveEvent(z(t_0), f, g, t_0, \theta, \phi).
+	T^*, z(T^*) = ODESolveEvent(z(t_0), f, g, t_0, \theta, \phi).
 \end{equation}
 \(T^*\) cannot be determined beforehand, as it depends on the trajectory \(z(t)\) (It is a function of \(z_0, t_0, \theta \text{ and } \phi\)).
 It is important to note that \(ODESolveEvent\) generalises \(ODESolve\) given that we can always define \(g(t, z(t), \phi) = T-t\).
@@ -31,28 +34,24 @@ It is important to note that \(ODESolveEvent\) generalises \(ODESolve\) given th
 \cite{chen2021learningneuraleventfunctions} provides the necessary framework for reverse-mode automatic differentiation through an ODE solver equipped with event handling.
 
 \subsection{Adaptive Computation Time (ACT)} \label{seq:act}
-The Adaptive Computation Time \citep{graves2017adaptivecomputationtimerecurrent} algorithm allows
-a recurrent network to learn how many computational steps to take between receiving an input and
-emitting an output, rather than fixing that number in advance. Given a sequence $(x_1, \cdots, x_K)$,
-the core idea is to augment the network with a sigmoidal \textit{halting unit} that, at each input
-step $k$ and each intermediate step $n$, produces a halting probability $h^n_k \in (0,1)$.
+The Adaptive Computation Time \citep{graves2017adaptivecomputationtimerecurrent} algorithm allows a recurrent network to learn how many computational steps to take between receiving an input and emitting an output, rather than fixing that number in advance.
+Given a sequence $(x_1, \cdots, x_K)$, the core idea is to augment the network with a sigmoidal \textit{halting unit} that, at each input step $k$ and each intermediate step $n$, produces a halting probability $h^n_k \in (0,1)$.
 At input step $k$, computation stops at the first intermediate step $N(k)$ where the accumulated
 probability reaches a threshold:
 \begin{equation}
-    N(k) = \min\left\{ n : \sum_{i=1}^{n} h^i_k \geq 1 - \epsilon \right\}.
+	N(k) = \min\left\{ n : \sum_{i=1}^{n} h^i_k \geq 1 - \epsilon \right\}.
 \end{equation}
-The leftover probability mass is assigned to a \textit{remainder}
-$R(k) = 1 - \sum_{i=1}^{N(k)-1} h^i_k$, so that the halting probabilities $\{p^n_k\}$ form a valid
-distribution over the $N(k)$ steps. The output and state at step $k$ are obtained as the expected
+The leftover probability mass is assigned to a \textit{remainder} $R(k) = 1 - \sum_{i=1}^{N(k)-1} h^i_k$, so that the halting probabilities $\{p^n_k\}$ form a valid distribution over the $N(k)$ steps.
+The output and state at step $k$ are obtained as the expected
 value (mean field) under this distribution:
 \begin{equation}
-    \bar{s}_k = \sum_{n=1}^{N(k)} p^n_k\, s^n_k, \qquad
-    \bar{y}_k = \sum_{n=1}^{N(k)} p^n_k\, y^n_k.
+	\bar{s}_k = \sum_{n=1}^{N(k)} p^n_k\, s^n_k, \qquad
+	\bar{y}_k = \sum_{n=1}^{N(k)} p^n_k\, y^n_k.
 \end{equation}
 To prevent the network from \textit{pondering} indefinitely, the computational cost is penalised.
 The \textit{ponder} cost at step $k$ is defined as $\rho_k = N(k) + R(k)$ and added to the loss
 through a hyperparameter $\lambda \geq 0$:
 \begin{equation}
-    \hat{\mathcal{L}} = \mathcal{L} + \lambda \sum_{k=1}^{K} \rho_k .
+	\hat{\mathcal{L}} = \mathcal{L} + \lambda \sum_{k=1}^{K} \rho_k .
 \end{equation}
 ACT is deterministic and differentiable.

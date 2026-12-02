@@ -1,4 +1,8 @@
-The experiments were carried out in the \texttt{jax} \citep{jax2018github} python framework. We used \texttt{diffrax} \citep{kidger2021on}, with the Tsit5 solver \citep{tsitouras2011runge}, to solve  ODEs. All computations used 64-bit precision, and the solver used relative and absolute tolerances of \(10^{-5}\). Neural Networks  were defined using \texttt{equinox} \citep{kidger2021equinox}. All networks were trained using the ADAM \citep{kingma2017adammethodstochasticoptimization} optimizer with a learning rate of 0.001.
+The experiments were carried out in the \texttt{jax} \citep{jax2018github} python framework.
+We used \texttt{diffrax} \citep{kidger2021on}, with the Tsit5 solver \citep{tsitouras2011runge}, to solve ODEs.
+All computations used 64-bit precision, and the solver used relative and absolute tolerances of \(10^{-5}\).
+Neural Networks were defined using \texttt{equinox} \citep{kidger2021equinox}.
+All networks were trained using the ADAM \citep{kingma2017adammethodstochasticoptimization} optimizer with a learning rate of 0.001.
 
 \subsection{Concentric Annuli}
 \input{sections/experiments/annuli}
