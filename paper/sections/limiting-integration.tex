@@ -4,15 +4,12 @@ As before mentioned, our goal is to limit computation on NODEs, so we introduce 
 \end{equation}
 We then introduce a \textit{ponder penalty} hyper-parameter \(\lambda \in \mathbb{R}_{\geq0}\) and define the following cost function:
 \begin{equation}
-    \mathcal{\hat{L}}(X,\Theta) = \mathcal{L}(X,\Theta) + \lambda \mathcal{T}(X, \theta).
+    \mathcal{\hat{L}}(X,\Theta) = \mathcal{L}(X,\Theta) + \lambda \mathcal{T}(X, \Theta).
 \end{equation}
 Were \(\mathcal{L}\) represents the task loss and both \(\mathcal{L}\) and \(\mathcal{T}\) are evaluated against \(\bar{x}(T^*)\).
 
-Given that \(h\) is strictly positive, if we integrate for long enough \(A\) will eventually reach 1. However, it can be desirable to bound the maximum integration time to a constant \(T_{max}\). We have that:
+Positivity of \(h\) alone does not guarantee that \(A\) reaches 1 (the integral of \(h\) may converge to a value below 1). Moreover, it can be desirable to bound the maximum integration time to a constant \(T_{max}\). We have that:
 \begin{equation}
             h(x(\tau), \tau, \psi) \geq \dfrac{1}{T_{max}-t_0} \implies \: \exists t\in[t_0,T_{max}] :\int^{t}_{t_0} h(x(\tau), \tau, \psi) d\tau =1.
 \end{equation}
-With this in mind, \(h\) is redefined as:
-\begin{equation}
-    \tilde{h} = h + \dfrac{1}{T_{max}-t_0}.
-\end{equation}
+With this in mind, we replace \(h\) by \(\tilde{h} = h + \frac{1}{T_{max}-t_0}\) everywhere in the previous section (in \(A\), in the state ODE \(F\) and in the mean-field output \(\bar{x}\)), which guarantees \(T^* < T_{max}\). All experiments use \(\tilde{h}\).
