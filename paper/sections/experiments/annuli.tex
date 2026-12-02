@@ -23,7 +23,30 @@ A batch size of 256 was used. We set \(T_{\max}=1\). The NODE baseline uses the 
     \label{fig:annuli1d}
 \end{figure}
 
-\textit{AIT-NODE}, which combines adaptive halting with a mean-field readout, falls outside the restriction above. It learned \(g^{(1)}\) (at least 99\% test accuracy after 100 epochs) in 4 of 10 runs for \(\lambda \in \{10^{-4}, 10^{-3}, 10^{-1}\}\) and in 5 of 10 runs for \(\lambda = 10^{-2}\), while the NODE baseline did so in none (\hyperref[fig:annuli1d]{Fig. \ref{fig:annuli1d}}). This experiment does not isolate the contribution of each component.
+\textit{AIT-NODE}, which combines adaptive halting with a mean-field readout, falls outside the restriction above. It learned \(g^{(1)}\) (at least 99\% test accuracy after 100 epochs) in 4 of 10 runs for \(\lambda \in \{10^{-4}, 10^{-3}, 10^{-1}\}\) and in 5 of 10 runs for \(\lambda = 10^{-2}\), while the NODE baseline did so in none (\hyperref[fig:annuli1d]{Fig. \ref{fig:annuli1d}}).
+
+To separate the halting event, the readout and the time input, we trained three further AIT variants on \(g^{(1)}\) with the same settings (\hyperref[tab:ablation]{Table \ref{tab:ablation}}). A weighted mean-field readout without halting solved 3 of 10 runs, and halting with an endpoint readout solved 8 or 9, more than the combination used so far. Without time input, adaptive halting with an endpoint readout solved none of 40 runs, as did the fixed-time NODE. Adaptive halting with an endpoint readout therefore solves \(g^{(1)}\) when the vector field and halting unit receive time, but not when they do not. This is consistent with the input-dependent end time acting together with the time input to augment the state.
+
+\begin{table}
+    \centering
+    \small
+    \caption{Ablation on \(g^{(1)}\): number of runs (out of 10) with at least 99\% test accuracy after 100 epochs. \emph{Halting} marks whether the event terminates integration at \(T^*\); without it, integration runs to \(T_{\max}\), there is no ponder penalty and a single result is given. The fixed-time mean-field readout is not normalized since \(A(T_{\max})>1\). The first four rows receive \(t\) as input.}
+    \label{tab:ablation}
+    \begin{tabular}{llccccc}
+        \toprule
+        & & & \multicolumn{4}{c}{Solved runs, by \(\lambda\)} \\
+        \cmidrule(lr){4-7}
+        Model & Halting & Readout & \(10^{-4}\) & \(10^{-3}\) & \(10^{-2}\) & \(10^{-1}\) \\
+        \midrule
+        NODE & no & endpoint & \multicolumn{4}{c}{0} \\
+        Fixed-time AIT & no & mean field & \multicolumn{4}{c}{3} \\
+        AIT-NODE & yes & mean field & 4 & 4 & 5 & 4 \\
+        AIT-NODE & yes & endpoint & 9 & 9 & 9 & 8 \\
+        \midrule
+        AIT-NODE, no \(t\) input & yes & endpoint & 0 & 0 & 0 & 0 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
 \begin{figure}
     \centering
