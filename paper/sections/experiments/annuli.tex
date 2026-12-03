@@ -39,6 +39,12 @@ The NODE baseline uses the same vector field \(f\), readout, loss, optimizer, ba
 It learned \(g^{(1)}\) (at least 99\% test accuracy after 100 epochs) in 4 of 10 runs for \(\lambda \in \{10^{-4}, 10^{-3}, 10^{-1}\}\) and in 5 of 10 runs for \(\lambda = 10^{-2}\), while the NODE baseline did so in none (\hyperref[fig:annuli1d]{Fig.
 	\ref{fig:annuli1d}}).
 
+\hyperref[fig:mechanism]{Fig.
+	\ref{fig:mechanism}} illustrates the difference on \(g^{(1)}\) using the NODE and one successful \textit{AIT-NODE} run with \(\lambda=10^{-2}\).
+In one dimension the NODE trajectories cannot cross, so its end states keep the order of the inputs and the inner class stays between the two sides of the outer class, which a single threshold cannot separate.
+Using \textit{AIT-NODE}, both sides of the outer class end up on the same side of the decision boundary.
+The halting times do not simply follow the class, since the outer inputs shown with negative \(x\) halt much earlier than those with positive \(x\).
+
 To separate the halting event, the readout and the time input, we trained three further AIT variants on \(g^{(1)}\) with the same settings (\hyperref[tab:ablation]{Table \ref{tab:ablation}}).
 A weighted mean-field readout without halting solved 3 of 10 runs, and halting with an endpoint readout solved 8 or 9, more than the combination used so far.
 Without time input, adaptive halting with an endpoint readout solved none of 40 runs, as did the fixed-time NODE.

@@ -1,8 +1,9 @@
-
 Consider a \hyperref[seq:nodes]{NODE}, where \(f:\mathbb{R}^d \times \mathbb{R} \times \mathbb{R}^p \rightarrow \mathbb{R}^d\) is a Neural Network parametrised by \(\theta \in \mathbb{R}^p \).
 We wish to learn the per-input halting or integration time \(T^*\).
 To do so, we build on the event-handling framework of the Neural Event ODE \citep{chen2021learningneuraleventfunctions}, which provides differentiable integration up to event locations defined by an event function \(g\).
 Whereas the Neural Event ODE models a sequence of events, each triggering an instantaneous state update, we use this machinery in a restricted form: a single terminal event that halts integration, with no instantaneous jump.
+\hyperref[fig:mechanism]{Fig.
+	\ref{fig:mechanism}} contrasts the resulting method with a fixed-time NODE.
 
 We know nothing \textit{a priori} about the optimal halting time, so we model its instantaneous halting rate as a neural network \(h:\mathbb{R}^d \times \mathbb{R} \times \mathbb{R}^q \rightarrow \mathbb{R}_{> 0}\) parametrized by \(\psi \in \mathbb{R}^q\).
 We define \(\Theta=\left[\theta, \psi\right]\).
@@ -63,3 +64,15 @@ We follow the latter approach in all experiments.
 We define the \textit{AIT-NODE} as an extended NODE with the AIT method.
 The proposed method is general so any NODE can be extended.
 It is deterministic and differentiable \citep{chen2021learningneuraleventfunctions}; see Appendix~\ref{sec:gradient_analysis}.
+
+\begin{figure}[ht]
+	\centering
+	\includegraphics[width=\linewidth]{mechanism-ait_annuli1d_0.01.png}
+	\caption{
+		Squares are inputs, dots solver steps, and diamonds the values (\(\bar{x}\)) the classifier reads; the black line is its decision boundary.
+		\textbf{Left:} the NODE integrates every input to \(T=1\) and fails to separate the classes.
+		\textbf{Right:} AIT-NODE (\(\lambda=10^{-2}\)) stops each input at its own \(T^*\) (faint circles), when \(A\) (shading) reaches 1, and reads the mean field \(\bar{x}(T^*)\).
+		The model shown is a successful run; 5 of 10 runs reached at least 99\% test accuracy.
+	}
+	\label{fig:mechanism}
+\end{figure}

@@ -127,7 +127,7 @@ def draw_cut(ax, head, xlim, t_end):
         (cut - gap, "right", left, f"← {names[left]}"),
         (cut + gap, "left", right, f"{names[right]} →"),
     ):
-        ax.text(x, 1.09 * t_end, text, ha=ha, va="center", color=colour, fontsize=9)
+        ax.text(x, 1.09 * t_end, text, ha=ha, va="center", color=colour, fontsize=12)
 
 
 def main():
