@@ -16,6 +16,7 @@ class NeuralODE(eqx.Module):
     save_interval: float = eqx.field(static=True)
     stepsize_controller: dfx.AbstractStepSizeController = eqx.field(static=True)
     solver: dfx.AbstractSolver = eqx.field(static=True, default=dfx.Tsit5())
+    adjoint: dfx.AbstractAdjoint = eqx.field(static=True)
 
     def __init__(
         self,
@@ -28,6 +29,7 @@ class NeuralODE(eqx.Module):
         save_interval=0.1,
         solver=None,
         stepsize_controller=None,
+        adjoint=None,
     ):
         self.f = f
         self.T, self.tol, self.dt0, self.max_steps = T, tol, dt0, max_steps
@@ -38,6 +40,9 @@ class NeuralODE(eqx.Module):
             self.stepsize_controller = stepsize_controller
         else:
             self.stepsize_controller = dfx.PIDController(rtol=tol, atol=tol)
+        # None keeps diffrax's default. RecursiveCheckpointAdjoint(checkpoints=n)
+        # stores up to n steps, so a solve with fewer steps recomputes nothing.
+        self.adjoint = dfx.RecursiveCheckpointAdjoint() if adjoint is None else adjoint
 
     def _vector_field(self, t, x, args):
         return self.f(t, x, args)
@@ -60,6 +65,7 @@ class NeuralODE(eqx.Module):
             saveat=self._saveat(),
             stepsize_controller=self.stepsize_controller,
             max_steps=self.max_steps,
+            adjoint=self.adjoint,
         )
         assert sol.ys is not None and sol.ts is not None
         steps = sol.stats["num_steps"]

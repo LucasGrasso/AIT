@@ -22,6 +22,7 @@ class AITNeuralODE(eqx.Module):
     terminate: bool = eqx.field(static=True, default=True)
     normalize: bool = eqx.field(static=True, default=False)
     solver: dfx.AbstractSolver = eqx.field(static=True, default=dfx.Tsit5())
+    adjoint: dfx.AbstractAdjoint = eqx.field(static=True)
 
     def __init__(
         self,
@@ -36,6 +37,7 @@ class AITNeuralODE(eqx.Module):
         readout=Readout.MEANFIELD,
         solver=None,
         stepsize_controller=None,
+        adjoint=None,
         terminate=True,
         normalize=False,
     ):
@@ -57,6 +59,9 @@ class AITNeuralODE(eqx.Module):
             self.stepsize_controller = stepsize_controller
         else:
             self.stepsize_controller = dfx.PIDController(rtol=tol, atol=tol)
+        # None keeps diffrax's default. RecursiveCheckpointAdjoint(checkpoints=n)
+        # stores up to n steps, so a solve with fewer steps recomputes nothing.
+        self.adjoint = dfx.RecursiveCheckpointAdjoint() if adjoint is None else adjoint
 
     def _vector_field(self, t, state, args):
         x, A, xbar = state
@@ -100,6 +105,7 @@ class AITNeuralODE(eqx.Module):
             saveat=self._saveat(),
             stepsize_controller=self.stepsize_controller,
             max_steps=self.max_steps,
+            adjoint=self.adjoint,
             throw=False,
         )
         assert sol.ys is not None and sol.ts is not None
