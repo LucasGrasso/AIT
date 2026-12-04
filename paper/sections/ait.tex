@@ -13,7 +13,19 @@ The continuous accumulator \(A(x(t),t)\) is the integral of the halting rate:
 	A(x(t),t) = \int_{t_0}^th(x(\tau),\tau, \psi) d\tau.
 \end{equation}
 
-This definition is useful because we can include it in an augmented state and accumulate \(A(x(t),t)\) easily, given that \(\dfrac{dA(t)}{dt} = h(x(t),t, \psi)\).
+\begin{wrapfigure}{r}{0.5\textwidth}
+	\vspace{-\intextsep}
+	\centering
+	\includegraphics[width=\linewidth]{mechanism-ait_annuli1d_0.01.png}
+	\caption{
+		Annuli separation task.
+		\textbf{Left:} the NODE integrates every input to \(T=1\) and fails to separate the classes.
+		\textbf{Right:} AIT-NODE stops each input at its own \(T^*\) and successfully separates the classes.
+	}
+	\label{fig:mechanism}
+\end{wrapfigure}
+
+This definition is useful because we can include it in an augmented state and accumulate \(A(x(t),t)\) easily.
 Since \(h>0\), \(A\) is continuous and strictly increasing with \(A(t_0)=0\), and can be interpreted as the accumulated halting probability.
 
 Therefore, computation should terminate at the first instant when \(A(x(t),t)\) accumulates to 1, so we define the integration time or halting time of x, \(T^*\) as:
@@ -64,15 +76,3 @@ We follow the latter approach in all experiments.
 We define the \textit{AIT-NODE} as an extended NODE with the AIT method.
 The proposed method is general so any NODE can be extended.
 It is deterministic and differentiable \citep{chen2021learningneuraleventfunctions}; see Appendix~\ref{sec:gradient_analysis}.
-
-\begin{figure}[ht]
-	\centering
-	\includegraphics[width=\linewidth]{mechanism-ait_annuli1d_0.01.png}
-	\caption{
-		Squares are inputs, dots solver steps, and diamonds the values (\(\bar{x}\)) the classifier reads; the black line is its decision boundary.
-		\textbf{Left:} the NODE integrates every input to \(T=1\) and fails to separate the classes.
-		\textbf{Right:} AIT-NODE (\(\lambda=10^{-2}\)) stops each input at its own \(T^*\) (faint circles), when \(A\) (shading) reaches 1, and reads the mean field \(\bar{x}(T^*)\).
-		The model shown is a successful run; 5 of 10 runs reached at least 99\% test accuracy.
-	}
-	\label{fig:mechanism}
-\end{figure}

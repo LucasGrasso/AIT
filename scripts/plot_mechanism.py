@@ -1,4 +1,4 @@
-"""How AIT halts, next to a fixed-time NODE, on trained 1D checkpoints.
+"""How AIT halts, compared with a fixed-time NODE, on trained 1D checkpoints.
 
 Both panels show state against time over the learned vector field. NODE
 trajectories all end at T; AIT trajectories end at their own T*, coloured by the
@@ -28,6 +28,21 @@ from experiments.training import load_model
 
 # one colour per class; inner is ||x|| <= 0.5, outer is 1 <= ||x|| <= 1.5
 INNER, OUTER = "#d1495b", "#30638e"
+
+# drawn at its printed size (about half the text width), so fonts are true points
+FIGSIZE = (2.9, 3.0)
+STYLE = {
+    "font.size": 7,
+    "axes.titlesize": 8,
+    "axes.labelsize": 7,
+    "xtick.labelsize": 6,
+    "ytick.labelsize": 6,
+    "axes.linewidth": 0.6,
+    "xtick.major.width": 0.6,
+    "ytick.major.width": 0.6,
+    "xtick.major.size": 2,
+    "ytick.major.size": 2,
+}
 
 
 def load(path):
@@ -90,13 +105,13 @@ def check_against_library(model, x0s, trajs):
 
 
 def draw_field(ax, ode, xlim, t_end):
-    xs, ts = np.linspace(*xlim, 17), np.linspace(0.03, t_end - 0.03, 15)
+    xs, ts = np.linspace(*xlim, 10), np.linspace(0.04, t_end - 0.04, 12)
     X, S = np.meshgrid(xs, ts)
     f = jax.vmap(lambda t, x: ode.f(t, jnp.reshape(x, (1,)))[0])
     dx = np.asarray(f(jnp.asarray(S.ravel()), jnp.asarray(X.ravel()))).reshape(X.shape)
     # arrows show direction only, measured in axes units so they follow the curves
     u, v = dx / (xlim[1] - xlim[0]), np.ones_like(dx) / t_end
-    length = 0.045 / np.hypot(u, v)  # as a fraction of the axes
+    length = 0.065 / np.hypot(u, v)  # as a fraction of the axes
     ax.quiver(
         X,
         S,
@@ -106,7 +121,7 @@ def draw_field(ax, ode, xlim, t_end):
         scale_units="xy",
         scale=1,
         color="0.75",
-        width=0.0028,
+        width=0.006,
         pivot="middle",
         zorder=1,
     )
@@ -121,13 +136,13 @@ def draw_cut(ax, head, xlim, t_end):
     names = {INNER: "inner", OUTER: "outer"}
     ax.axvspan(xlim[0], cut, color=left, alpha=0.06, lw=0, zorder=0)
     ax.axvspan(cut, xlim[1], color=right, alpha=0.06, lw=0, zorder=0)
-    ax.axvline(cut, color="black", lw=1.2, zorder=3.5)
-    gap = 0.015 * (xlim[1] - xlim[0])
+    ax.axvline(cut, color="black", lw=0.7, zorder=3.5)
+    gap = 0.025 * (xlim[1] - xlim[0])
     for x, ha, colour, text in (
         (cut - gap, "right", left, f"← {names[left]}"),
         (cut + gap, "left", right, f"{names[right]} →"),
     ):
-        ax.text(x, 1.09 * t_end, text, ha=ha, va="center", color=colour, fontsize=12)
+        ax.text(x, 1.09 * t_end, text, ha=ha, va="center", color=colour, fontsize=7)
 
 
 def main():
@@ -172,11 +187,13 @@ def main():
         ]
     )
     pad = 0.08 * np.ptp(states)
-    xlim = (states.min() - pad, states.max() + pad)
+    # extra room on the right for the label beside the decision cut
+    xlim = (states.min() - pad, states.max() + 3.2 * pad)
     t_end = models[0].ode.T
 
+    plt.rcParams.update(STYLE)
     fig, axes = plt.subplots(
-        1, 2, figsize=(10, 4.8), sharex=True, sharey=True, layout="constrained"
+        1, 2, figsize=FIGSIZE, sharex=True, sharey=True, layout="constrained"
     )
     # one hue, light to dark, distinct from the two class colours
     cmap = ListedColormap(plt.get_cmap("Purples")(np.linspace(0.25, 1.0, 256)))
@@ -186,8 +203,11 @@ def main():
         for x0, ((ts, ys), (sts, sys)) in zip(args.inputs, tr):
             inner = abs(x0) <= 0.5
             colour = INNER if inner else OUTER
-            # inner markers go on top and smaller, so overlaps show both
-            size, order = (7, 7) if inner else (11, 6)
+            # NODE end points of both classes coincide: nest them, inner on top.
+            # AIT ones do not, so they share one size
+            size, order = (3.2, 7) if inner else (5, 6)
+            if halting:
+                size = 4
             xs = (ys[0] if halting else ys)[:, 0]
             sx = (sys[0] if halting else sys)[:, 0]
             if halting:
@@ -196,28 +216,28 @@ def main():
                     np.stack([pts[:-1], pts[1:]], axis=1),
                     cmap=cmap,
                     norm=plt.Normalize(0, 1),
-                    linewidths=2.4,
+                    linewidths=1.3,
                     zorder=2,
                 )
                 lc.set_array(ys[1][:-1])
                 ax.add_collection(lc)
             else:
-                ax.plot(xs, ts, color=colour, lw=1.4, zorder=2)
-            ax.plot(sx, sts, ".", color="black", ms=4, zorder=3)
-            ax.plot(x0, 0, "s", color=colour, ms=7, clip_on=False, zorder=4)
+                ax.plot(xs, ts, color=colour, lw=0.8, zorder=2)
+            ax.plot(sx, sts, ".", color="black", ms=1.5, zorder=3)
+            ax.plot(x0, 0, "s", color=colour, ms=3.5, clip_on=False, zorder=4)
             # the diamond is what the classifier reads; with a mean-field
             # readout that is not the end state, which is then drawn faintly
             if halting and m.ode.readout.value == "meanfield":
                 read = ys[2][-1, 0]
                 ax.plot(
-                    xs[-1], ts[-1], "o", color=colour, ms=4.5, alpha=0.45, zorder=4
+                    xs[-1], ts[-1], "o", color=colour, ms=2.5, alpha=0.45, zorder=4
                 )
                 ax.plot(
                     [read, xs[-1]],
                     [ts[-1], ts[-1]],
                     ":",
                     color=colour,
-                    lw=0.8,
+                    lw=0.5,
                     alpha=0.45,
                     zorder=3,
                 )
@@ -229,28 +249,32 @@ def main():
                 "D",
                 color=colour,
                 mec="white",
-                mew=0.8,
+                mew=0.4,
                 ms=size,
                 clip_on=False,
                 zorder=order,
             )
         draw_cut(ax, m.head, xlim, t_end)
-        ax.axhline(t_end, color="0.4", ls="--", lw=1)
+        ax.axhline(t_end, color="0.4", ls="--", lw=0.6)
         ax.set_title(name)
         ax.set_xlabel("state $x(t)$")
     axes[0].set_ylabel("time $t$")
     axes[0].set_xlim(xlim)
     axes[0].set_ylim(0, 1.14 * t_end)
+    axes[0].set_xticks([-10, -5, 0])
     fig.colorbar(
         plt.cm.ScalarMappable(norm=plt.Normalize(0, 1), cmap=cmap),
         ax=axes,
         label="accumulator $A(t)$ (AIT)",
+        location="bottom",
+        shrink=0.8,
+        aspect=30,
     )
 
     os.makedirs(args.outdir, exist_ok=True)
     stem = os.path.splitext(os.path.basename(ait_path))[0]
     out = os.path.join(args.outdir, f"mechanism-{stem}.png")
-    fig.savefig(out, dpi=200)
+    fig.savefig(out, dpi=400)
     print(f"saved {out}")
     print(f"accuracy: NODE {scores[0]:.4f}, AIT {scores[1]:.4f}")
     for x0, ((ts, _), (sts, _)), (_, (nsts, _)) in zip(
