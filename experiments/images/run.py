@@ -17,7 +17,7 @@ from ..training import (
 )
 from ..logger import get_logger
 
-from .img_ode_classifier import SOLVERS, ImgODEClassifier
+from .img_ode_classifier import ARCHS, SOLVERS, ImgODEClassifier
 from .mnist.data import get_loaders as mnist_loaders
 from .cifar.data import get_loaders as cifar_loaders
 
@@ -43,6 +43,16 @@ def main():
     p.add_argument("--tol", type=float, default=1e-3)
     p.add_argument("--max-steps", type=int, default=64)
     p.add_argument(
+        "--arch",
+        choices=ARCHS,
+        default="conv",
+        help="anode: the ReLU field of Dupont et al. (2019), t before every conv",
+    )
+    p.add_argument("--augment", type=int, default=0, help="zero channels (ANODE)")
+    p.add_argument(
+        "--cap", type=float, default=None, help="bound on the field's RMS speed"
+    )
+    p.add_argument(
         "--x64",
         action=argparse.BooleanOptionalAction,
         default=False,
@@ -56,7 +66,8 @@ def main():
     logger.info(
         f"jax devices: {jax.devices()} | dataset={args.dataset} "
         f"| model={args.model} | lam={args.lam} | {args.solver} tol={args.tol} "
-        f"| {'64' if args.x64 else '32'}-bit"
+        f"| {'64' if args.x64 else '32'}-bit | arch={args.arch} "
+        f"augment={args.augment} cap={args.cap} t_max={args.t_max}"
     )
 
     def model_factory(key):
@@ -71,6 +82,9 @@ def main():
             solver=args.solver,
             tol=args.tol,
             max_steps=args.max_steps,
+            arch=args.arch,
+            augment=args.augment,
+            cap=args.cap,
         )
 
     def loaders_factory(seed):
@@ -83,16 +97,43 @@ def main():
         lam=args.lam,
         log_every=args.log_every,
     )
+    lam_str = f"{args.lam:.10f}".rstrip("0").rstrip(".")
+    ckpt_dir = os.path.join("results", "checkpoints")
+    os.makedirs(ckpt_dir, exist_ok=True)
+    config = config_from_args(args) | dict(
+        dataset=args.dataset,
+        lam=args.lam,
+        batch_size=args.batch_size,
+        lr=args.lr,
+        t_max=args.t_max,
+        nf=args.nf,
+        solver=args.solver,
+        tol=args.tol,
+        max_steps=args.max_steps,
+        x64=args.x64,
+        subset=args.subset,
+    )
+    if (args.arch, args.augment, args.cap) != ("conv", 0, None):
+        # only when set, so checkpoints of the default model still resume
+        config |= dict(arch=args.arch, augment=args.augment, cap=args.cap)
+    # the default model keeps its old file names
+    name = args.model
+    name += "-anode" if args.arch == "anode" else ""
+    name += f"-aug{args.augment}" if args.augment else ""
+    name += f"-cap{args.cap:g}" if args.cap is not None else ""
+    name += f"-T{args.t_max:g}" if args.t_max != 1.0 else ""
     rows, _ = train_sweep(
         model_factory,
         loaders_factory,
-        config_from_args(args),
+        config,
         trainer,
         logger,
+        checkpoint=os.path.join(
+            ckpt_dir, f"{name}_{args.dataset}_{lam_str}.pkl"
+        ),
     )
 
-    lam_str = f"{args.lam:.10f}".rstrip("0").rstrip(".")
-    out_path = os.path.join("results", f"{args.model}_{args.dataset}_{lam_str}.csv")
+    out_path = os.path.join("results", f"{name}_{args.dataset}_{lam_str}.csv")
     save_csv(rows, out_path, logger)
 
 

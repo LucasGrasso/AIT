@@ -6,8 +6,8 @@ resolve_experiment() {
   case "$1" in
     mnist|cifar)
 		module="experiments.images.run"
-		ARGS=(--dataset "$1" --epochs 50 --batch-size 256 --t-max 1.0 --seed 42 --runs 5)
-		lambdas=(0.0001 0.001 0.01)
+		ARGS=(--dataset "$1" --epochs 50 --batch-size 256 --t-max 1.0 --seed 42 --runs 3)
+		lambdas=(0.001 0.01)
 		tag="$1"
 		plots=(plot_experiments)
 		;;
