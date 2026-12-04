@@ -1,8 +1,9 @@
-
 Consider a \hyperref[seq:nodes]{NODE}, where \(f:\mathbb{R}^d \times \mathbb{R} \times \mathbb{R}^p \rightarrow \mathbb{R}^d\) is a Neural Network parametrised by \(\theta \in \mathbb{R}^p \).
 We wish to learn the per-input halting or integration time \(T^*\).
 To do so, we build on the event-handling framework of the Neural Event ODE \citep{chen2021learningneuraleventfunctions}, which provides differentiable integration up to event locations defined by an event function \(g\).
 Whereas the Neural Event ODE models a sequence of events, each triggering an instantaneous state update, we use this machinery in a restricted form: a single terminal event that halts integration, with no instantaneous jump.
+\hyperref[fig:mechanism]{Fig.
+	\ref{fig:mechanism}} contrasts the resulting method with a fixed-time NODE.
 
 We know nothing \textit{a priori} about the optimal halting time, so we model its instantaneous halting rate as a neural network \(h:\mathbb{R}^d \times \mathbb{R} \times \mathbb{R}^q \rightarrow \mathbb{R}_{> 0}\) parametrized by \(\psi \in \mathbb{R}^q\).
 We define \(\Theta=\left[\theta, \psi\right]\).
@@ -12,7 +13,19 @@ The continuous accumulator \(A(x(t),t)\) is the integral of the halting rate:
 	A(x(t),t) = \int_{t_0}^th(x(\tau),\tau, \psi) d\tau.
 \end{equation}
 
-This definition is useful because we can include it in an augmented state and accumulate \(A(x(t),t)\) easily, given that \(\dfrac{dA(t)}{dt} = h(x(t),t, \psi)\).
+\begin{wrapfigure}{r}{0.5\textwidth}
+	\vspace{-\intextsep}
+	\centering
+	\includegraphics[width=\linewidth]{mechanism-ait_annuli1d_0.01.png}
+	\caption{
+		Annuli separation task.
+		\textbf{Left:} the NODE integrates every input to \(T=1\) and fails to separate the classes.
+		\textbf{Right:} AIT-NODE stops each input at its own \(T^*\) and successfully separates the classes.
+	}
+	\label{fig:mechanism}
+\end{wrapfigure}
+
+This definition is useful because we can include it in an augmented state and accumulate \(A(x(t),t)\) easily.
 Since \(h>0\), \(A\) is continuous and strictly increasing with \(A(t_0)=0\), and can be interpreted as the accumulated halting probability.
 
 Therefore, computation should terminate at the first instant when \(A(x(t),t)\) accumulates to 1, so we define the integration time or halting time of x, \(T^*\) as:
