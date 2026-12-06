@@ -10,7 +10,7 @@
 # Output is appended to logs/<dataset>.log.
 set -euo pipefail
 
-dataset=${1:?usage: run_images.sh mnist|cifar [node|ait|all]}
+dataset=${1:?usage: run_images.sh mnist [node|ait|all]}
 which=${2:-all}
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 

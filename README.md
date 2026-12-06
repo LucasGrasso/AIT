@@ -56,10 +56,17 @@ make reproduce      # default experiments: g1 g2
 make reproduce g2   # a single experiment: g<dim>, for dim 1-9
 ```
 
+The other experiments of the paper take the same commands:
+
+- `make reproduce mnist`: MNIST (Table 2).
+- `make reproduce cifar`: CIFAR-10 (Table 3).
+- `make reproduce chartraj`: CharacterTrajectories (Tables 4-5, Fig. 5). Download
+  [the data](https://www.timeseriesclassification.com/aeon-toolkit/CharacterTrajectories.zip)
+  and unzip it into `.data/chartraj/raw/` first.
+
 `make train` and `make plot` run each step on its own and take the same
 experiment names. This overwrites the matching files in `results/`, `models/`
-and `plots/`. The plots drawn for each experiment are listed in
-`experiments/resolve_experiment.sh`.
+and `plots/`. `make arxiv` builds the paper and an arXiv upload in `build/arxiv.zip`.
 
 ## Citation
 

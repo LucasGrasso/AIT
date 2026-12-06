@@ -4,7 +4,7 @@ resolve_experiment() {
     return 1
   fi
   case "$1" in
-    mnist|cifar)
+    mnist)  # Table 2; CIFAR-10 (Table 3) is run by run_cifar.sh
 		module="experiments.images.run"
 		ARGS=(--dataset "$1" --epochs 50 --batch-size 256 --t-max 1.0 --seed 42 --runs 3)
 		lambdas=(0.001 0.01)

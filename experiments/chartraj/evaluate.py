@@ -15,8 +15,9 @@ Besides T (absolute time, 1 = the longest character), `read` is the fraction
 of each character read, min(T, t_end) / t_end, averaged: after a character
 ends the path is constant, so time past t_end reads nothing.
 
-Writes results/chartraj/eval.csv (one row per method, setting, run, split)
-and results/chartraj/halting.npz (per-series T* of the AIT models, test set).
+Writes results/chartraj/eval.csv (one row per method, setting, run, split),
+results/chartraj/matched.csv (the threshold matched to each AIT model on
+validation, see matched_rows) and results/chartraj/halting.npz (per-series T* of the AIT models, test set).
 
     python -m experiments.chartraj.evaluate
 """
@@ -151,6 +152,29 @@ def ponder_rows(model, coeffs, y, t_end, base):
     return rows
 
 
+def matched_rows(rows):
+    """For every AIT setting and run, the confidence threshold with the
+    smallest tau whose validation accuracy is at least the AIT model's (never
+    stopping early if none is), both evaluated on the test set (Table 5)."""
+    def get(method, split, run, setting=None):
+        return [r for r in rows if r["method"] == method and r["split"] == split
+                and r["run"] == run and (setting is None or np.isclose(r["setting"], setting))]
+
+    out = []
+    for a in (r for r in rows if r["method"] == "ait" and r["split"] == "val"):
+        val = sorted(get("threshold", "val", a["run"]), key=lambda r: r["setting"])
+        if not val:
+            continue
+        ok = [r["setting"] for r in val if r["acc"] >= a["acc"] - 1e-12]
+        tau = ok[0] if ok else max(TAUS)
+        t = get("threshold", "test", a["run"], tau)[0]
+        ait = get("ait", "test", a["run"], a["setting"])[0]
+        out.append(dict(lam=a["setting"], run=a["run"], tau=tau,
+                        ait_acc=ait["acc"], ait_read=ait["read_mean"], ait_steps=ait["steps_mean"],
+                        thr_acc=t["acc"], thr_read=t["read_mean"], thr_steps=t["steps_mean"]))
+    return out
+
+
 def main():
     logger = get_logger("chartraj-eval")
     d = build()
@@ -181,6 +205,7 @@ def main():
                 halting[f"{tag}_run{run}"] = T
         logger.info(f"evaluated {name}")
     save_csv(rows, os.path.join(RESULTS, "eval.csv"), logger)
+    save_csv(matched_rows(rows), os.path.join(RESULTS, "matched.csv"), logger)
     np.savez(os.path.join(RESULTS, "halting.npz"), y=d["y_test"], len=d["len_test"],
              **halting)
 
