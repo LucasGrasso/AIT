@@ -1,0 +1,83 @@
+In a neural CDE \citep{kidger2020neuralcontrolleddifferentialequations} the hidden state is driven by an interpolated path \(X\) of the observed series, \(dz = g(z)\,\frac{dX}{dt}(t)\, dt\), and \(t\) is data time.
+The rescaling of Section~\ref{sec:rescaling} is impossible: halting earlier means reading less of the series.
+
+CharacterTrajectories \citep{bagnall2018uea} contains 2858 handwritten characters (pen-tip velocity in \(x\) and \(y\) and pen force, 60 to 182 samples, 20 classes).
+We follow the setup and training recipe of \citet{kidger2020neuralcontrolleddifferentialequations}: a stratified 70/15/15 re-split of the merged official sets, 30\% of observations dropped at random (the same for every model), time as an extra channel, an MLP vector field (3 hidden layers of width 32, ReLU, tanh output) on a 32-dimensional state (8,212 parameters), Adam with learning rate \(10^{-3}\) (100 times larger for the head), batch size 32, learning rate divided by 10 on a 10-epoch validation plateau, early stopping after 50 epochs without training improvement, and the weights with the best validation accuracy.
+Time is normalised so that \(t=1\) is the end of the longest character, and the path is held constant after each character ends.
+To keep decisions causal, the path is interpolated with backward Hermite cubics \citep{morrill2021neuralcontrolleddifferentialequations}.
+We use Dopri5 with tolerances \(10^{-3}\) in 32-bit precision and 5 runs per setting.
+Our full-series accuracy (Table~\ref{tab:chartraj}) is about one point below the \(98.7 \pm 0.8\%\) reported by \citet{kidger2020neuralcontrolleddifferentialequations}, who use a non-causal interpolation.
+
+We compare three ways of deciding how much to read:
+\begin{itemize}
+	\item \textbf{Fixed prefix:} the CDE trained and evaluated up to a fixed time \(T\).
+	\item \textbf{AIT:} the CDE with an MLP halting unit and the endpoint readout \(z(T^*)\).
+	\item \textbf{Confidence threshold:} one CDE trained with the cross-entropy averaged over a grid of times (every 0.05); at test time it stops at the first grid time where the maximum softmax probability reaches \(\tau\).
+\end{itemize}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\linewidth]{chartraj.png}
+	\caption{
+		CharacterTrajectories, test set, mean and standard deviation over 5 runs.
+		\textbf{Left:} accuracy against the mean fraction of each character read.
+		\textbf{Right:} accuracy against mean solver steps.
+		Fixed prefixes at \(T \in \{0.4, 0.55, 0.7, 1\}\); AIT at \(\lambda\) from 0.01 to 2; the confidence threshold for \(\tau\) from 0.5 to 0.999 and never stopping early.
+	}
+	\label{fig:chartraj}
+\end{figure}
+
+\begin{table}
+	\centering
+	\small
+	\caption{CharacterTrajectories, test set, mean \(\pm\) std over 5 runs. ``Read'' is the mean fraction of each character read, \(T\) the mean stopping time, and ``Std \(T^*\)'' the standard deviation of AIT's halting time over test inputs (averaged over runs). Steps are accepted solver steps per series.}
+	\label{tab:chartraj}
+	\begin{tabular}{llccccc}
+		\toprule
+		Method               & Setting          & Accuracy (\%)    & Read              & \(T\) & Std \(T^*\) & Steps            \\
+		\midrule
+		Fixed prefix         & \(T=1\)          & \(97.5 \pm 1.0\) & 1.00              & 1.00  & --          & \(26.8 \pm 0.7\) \\
+		                     & \(T=0.7\)        & \(96.8 \pm 0.7\) & 0.97              & 0.70  & --          & \(25.0 \pm 0.7\) \\
+		                     & \(T=0.55\)       & \(96.1 \pm 0.8\) & 0.84              & 0.55  & --          & \(20.7 \pm 0.5\) \\
+		                     & \(T=0.4\)        & \(94.0 \pm 1.1\) & 0.63              & 0.40  & --          & \(15.8 \pm 0.5\) \\
+		\midrule
+		AIT                  & \(\lambda=0.01\) & \(96.6 \pm 0.4\) & \(0.87 \pm 0.01\) & 0.58  & 0.05        & \(18.5 \pm 0.4\) \\
+		                     & \(\lambda=0.03\) & \(96.7 \pm 0.6\) & \(0.86 \pm 0.01\) & 0.57  & 0.04        & \(18.3 \pm 0.4\) \\
+		                     & \(\lambda=0.1\)  & \(96.4 \pm 0.1\) & \(0.85 \pm 0.01\) & 0.56  & 0.04        & \(18.2 \pm 0.4\) \\
+		                     & \(\lambda=0.3\)  & \(96.6 \pm 1.0\) & \(0.83 \pm 0.00\) & 0.54  & 0.04        & \(17.7 \pm 0.3\) \\
+		                     & \(\lambda=0.7\)  & \(96.4 \pm 0.4\) & \(0.80 \pm 0.02\) & 0.52  & 0.04        & \(17.1 \pm 0.6\) \\
+		                     & \(\lambda=2\)    & \(94.0 \pm 0.9\) & \(0.67 \pm 0.03\) & 0.43  & 0.05        & \(14.3 \pm 0.4\) \\
+		\midrule
+		Confidence threshold & \(\tau=0.999\)   & \(97.9 \pm 1.1\) & \(0.68 \pm 0.03\) & 0.51  & --          & \(17.6 \pm 1.5\) \\
+		                     & \(\tau=0.99\)    & \(97.6 \pm 1.0\) & \(0.59 \pm 0.03\) & 0.41  & --          & \(15.0 \pm 1.3\) \\
+		                     & \(\tau=0.98\)    & \(97.5 \pm 0.9\) & \(0.55 \pm 0.04\) & 0.38  & --          & \(14.1 \pm 1.4\) \\
+		                     & \(\tau=0.95\)    & \(96.3 \pm 1.3\) & \(0.49 \pm 0.04\) & 0.33  & --          & \(12.5 \pm 1.2\) \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+AIT sits slightly above the fixed prefixes: it reaches the accuracy of shorter prefixes with fewer steps (Figure~\ref{fig:chartraj}, Table~\ref{tab:chartraj}).
+The confidence threshold is clearly better: at \(\tau=0.98\) it is more accurate than every AIT setting while reading less and using fewer steps.
+Choosing \(\tau\) on the validation set to match each AIT model gives the same conclusion (Table~\ref{tab:chartraj-matched}).
+AIT's halting time barely varies between inputs and barely moves with \(\lambda\) (Table~\ref{tab:chartraj}), so it behaves like a slightly input-dependent fixed time.
+
+\begin{table}
+	\centering
+	\small
+	\caption{CharacterTrajectories, test set, mean \(\pm\) std over 5 runs: AIT against the confidence threshold with \(\tau\) matched on validation: in each run, the smallest \(\tau\) whose validation accuracy is at least that of the AIT model, or never stopping early if none is (two runs for \(\lambda=0.3\), one for \(\lambda=0.01\)).}
+	\label{tab:chartraj-matched}
+	\begin{tabular}{lccc@{\hskip 1.5em}ccc}
+		\toprule
+		            & \multicolumn{3}{c}{AIT}            & \multicolumn{3}{c}{Matched threshold}  \\
+		\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+		\(\lambda\) & Acc. (\%)        & Read & Steps  & Acc. (\%)        & Read & Steps        \\
+		\midrule
+		0.01        & \(96.6 \pm 0.4\) & 0.87 & 18.5   & \(97.6 \pm 0.9\) & 0.66 & 17.4         \\
+		0.03        & \(96.7 \pm 0.6\) & 0.86 & 18.3   & \(97.5 \pm 0.9\) & 0.57 & 14.5         \\
+		0.1         & \(96.4 \pm 0.1\) & 0.85 & 18.2   & \(97.7 \pm 0.9\) & 0.60 & 15.5         \\
+		0.3         & \(96.6 \pm 1.0\) & 0.83 & 17.7   & \(97.6 \pm 1.0\) & 0.75 & 20.0         \\
+		0.7         & \(96.4 \pm 0.4\) & 0.80 & 17.1   & \(97.4 \pm 0.9\) & 0.55 & 14.1         \\
+		2           & \(94.0 \pm 0.9\) & 0.67 & 14.3   & \(96.6 \pm 1.0\) & 0.50 & 12.8         \\
+		\bottomrule
+	\end{tabular}
+\end{table}
