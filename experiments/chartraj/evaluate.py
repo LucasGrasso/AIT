@@ -6,10 +6,6 @@ model, on the validation and test sets.
     prefix:      stops at the first grid time where the softmax confidence
                  reaches tau, for a sweep of tau (or at t_max); its steps are
                  those of a solve from 0 to that time
-    ponder_*:    continuous PonderNet (ponder.py): stops at the first data
-                 sample where the halting probability reaches q, for a sweep
-                 of q; steps of the test-time solve (hidden state and hazard)
-                 from 0 to that time
 
 Besides T (absolute time, 1 = the longest character), `read` is the fraction
 of each character read, min(T, t_end) / t_end, averaged: after a character
@@ -36,25 +32,15 @@ from ..logger import get_logger
 from ..training import save_csv
 from .data import build, end_times
 from .model import CDEClassifier
-from .ponder import PonderCDE
 from .run import RESULTS
 
 MODELS_DIR = os.path.join(RESULTS, "models")
-QS = (0.1, 0.3, 0.5, 0.7, 0.9, 0.95, 0.99)
 TAUS = (0.5, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99, 0.995, 0.999, 1.01)  # 1.01: never stop
 BATCH = 256
 
 
-def ponder_kwargs(name):
-    m = re.match(r"ponder_r([0-9.e-]+)_b[0-9.e-]+(?:_lam[0-9.e-]+)?(-conf)?_run", name)
-    return dict(prior_rate=float(m.group(1)), conf_input=m.group(2) is not None)
-
-
 def load(path, length):
     name = os.path.basename(path)
-    if name.startswith("ponder_"):
-        template = PonderCDE(jax.random.PRNGKey(0), length, **ponder_kwargs(name))
-        return eqx.tree_deserialise_leaves(path, template)
     if name.startswith("ait_"):
         template = CDEClassifier(jax.random.PRNGKey(0), length, model="ait")
     elif name.startswith("node-T"):
@@ -132,26 +118,6 @@ def threshold_rows(model, coeffs, y, t_end, base):
     return rows
 
 
-def ponder_rows(model, coeffs, y, t_end, base):
-    """The test-time rule of the ponder model, for every q."""
-    infer, steps_fn = eqx.filter_jit(model.infer), eqx.filter_jit(model.steps_to)
-    zs, lams = zip(*[infer(c) for c in batches(coeffs)])
-    zs, lams = jnp.concatenate(zs), jnp.concatenate(lams)
-    grid = model.grid()
-    rows = []
-    for q in QS:
-        logits, idx = model.stop_logits(zs, lams, q)
-        t_stop = grid[np.asarray(idx)]
-        steps = np.concatenate(
-            [np.asarray(steps_fn(c, jnp.asarray(t))) for c, t in
-             zip(batches(coeffs), np.array_split(t_stop, range(BATCH, len(y), BATCH)))]
-        )
-        rows.append(base | dict(setting=q, acc=(np.asarray(logits).argmax(-1) == y).mean(),
-                                T_mean=t_stop.mean(), read_mean=read_fraction(t_stop, t_end),
-                                steps_mean=steps.mean()))
-    return rows
-
-
 def matched_rows(rows):
     """For every AIT setting and run, the confidence threshold with the
     smallest tau whose validation accuracy is at least the AIT model's (never
@@ -188,9 +154,6 @@ def main():
             coeffs, y = d[f"coeffs_{split}"], d[f"y_{split}"]
             t_end = end_times(d[f"len_{split}"], length)
             base = dict(run=int(run), split=split)
-            if tag.startswith("ponder_"):
-                rows += ponder_rows(model, coeffs, y, t_end, base | dict(method=tag))
-                continue
             if tag == "prefix":
                 rows += threshold_rows(model, coeffs, y, t_end, base | dict(method="threshold"))
                 continue

@@ -31,11 +31,7 @@ STYLE = {
 
 
 def curves(ax, ev, x):
-    styles = dict(STYLE)
-    for m in sorted(ev.method.unique()):  # every ponder setting: a curve over q
-        if m.startswith("ponder_"):
-            styles[m] = dict(label=m.replace("ponder_", "ponder "), marker="D")
-    for i, (method, style) in enumerate(styles.items()):
+    for i, (method, style) in enumerate(STYLE.items()):
         d = ev[ev.method == method].groupby("setting").agg(
             acc=("acc", "mean"), acc_sd=("acc", "std"), x=(x, "mean"), x_sd=(x, "std"))
         if d.empty:
