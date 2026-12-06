@@ -1,8 +1,13 @@
-The experiments were carried out in the \texttt{jax} \citep{jax2018github} python framework.
-We used \texttt{diffrax} \citep{kidger2021on}, with the Tsit5 solver \citep{tsitouras2011runge}, to solve ODEs.
-All computations used 64-bit precision, and the solver used relative and absolute tolerances of \(10^{-5}\).
-Neural Networks were defined using \texttt{equinox} \citep{kidger2021equinox}.
-All networks were trained using the ADAM \citep{kingma2017adammethodstochasticoptimization} optimizer with a learning rate of 0.001.
+The experiments were carried out in the \texttt{jax} \citep{jax2018github} python framework, with \texttt{diffrax} \citep{kidger2021on} to solve ODEs and \texttt{equinox} \citep{kidger2021equinox} to define networks.
+All networks were trained with the ADAM optimizer \citep{kingma2017adammethodstochasticoptimization} with a learning rate of 0.001.
+Solver, precision and tolerances differ between experiments and are given in each subsection.
+Solver steps are always accepted steps of the adaptive solver, counted per input.
 
-\subsection{Concentric Annuli}
+\subsection{Concentric annuli} \label{sec:exp-annuli}
 \input{sections/experiments/annuli}
+
+\subsection{Image classification} \label{sec:exp-images}
+\input{sections/experiments/images}
+
+\subsection{CharacterTrajectories} \label{sec:exp-chartraj}
+\input{sections/experiments/chartraj}

@@ -1,8 +1,14 @@
 Recent literature has recognised the limitation of fixed integration times in Neural ODEs.
-For example, \citet{anumasa2021latenttimeneuralordinary} proposed the Adaptive Latent Time NODE (ALT-NODE), which addresses this by treating the end integration time as a latent variable and using variational inference to predict an input dependent posterior distribution over stopping times prior to solving the ODE.
-While being useful for uncertainty estimation, their approach relies on a priori stochastic sampling.
-In contrast, our AIT-NODE evaluates halting dynamically during the ODE integration, and terminates deterministically without variational approximations.
-On the other hand, the Learnable Final-Time NODE (LFT-NODE) \citep{9927282} reformulates the training of the NODE as a final time free optimal control problem.
-They make the final integration time an explicit, learnable parameter of the neural network.
-While it relaxes the fixed-time constraint, it does not learn a per-input specific integration time, and also does not dynamically halt based on the specific difficulty of the input currently passing through the network.
-Finally, the adaptive-depth Neural ODE \citep{massaroli2021dissectingneuralodes} determines a per-input integration time with a trainable neural network, but the integration time depends only on the initial state, not the whole state trajectory.
+\citet{anumasa2021latenttimeneuralordinary} proposed the Adaptive Latent Time NODE (ALT-NODE), which treats the end integration time as a latent variable and uses variational inference to predict an input-dependent posterior distribution over stopping times prior to solving the ODE.
+While useful for uncertainty estimation, their approach relies on a priori stochastic sampling.
+In contrast, AIT evaluates halting during the integration and terminates deterministically.
+The Learnable Final-Time NODE (LFT-NODE) \citep{9927282} reformulates training as a final-time-free optimal control problem, making the final integration time a learnable parameter shared by all inputs.
+The adaptive-depth Neural ODE \citep{massaroli2021dissectingneuralodes} determines a per-input integration time with a trainable network, but the time depends only on the initial state, not on the trajectory.
+
+\citet{finlay2020trainneuralodeworld} showed that penalising the kinetic energy of the vector field yields NODEs that need far fewer solver steps, by favouring straight, constant-speed trajectories.
+We use their kinetic penalty for a different purpose: to stop a learned halting time from being met by speeding up the dynamics (Section~\ref{sec:rescaling}).
+
+ACT \citep{graves2017adaptivecomputationtimerecurrent} and PonderNet \citep{banino2021pondernetlearningponder} learn how many steps a recurrent network takes.
+A simpler and widely used alternative attaches classifiers to intermediate layers and exits when the prediction is confident enough \citep{teerapittayanon2016branchynet}.
+In time series, \textit{early classification} decides how much of a series to read before predicting, classically with rules on the reliability of the current prediction \citep{xing2012earlyclassification}.
+The confidence-threshold baseline of Section~\ref{sec:exp-chartraj} belongs to this family, and it is the comparison AIT loses.

@@ -1,0 +1,50 @@
+We test whether penalising \(T^*\) reduces solver steps.
+Except for Table~\ref{tab:mnist}, these are single 10-epoch runs, so we only draw conclusions from large effects.
+All models use 32-bit precision, Dopri5 \citep{dormand1980family} with tolerances \(10^{-3}\), batch size 256 and \(T_{\max}=1\); AIT uses the mean-field readout and the NODE baselines the endpoint.
+Since steps at \(10^{-3}\) are close to the solver's minimum, Table~\ref{tab:cifar} also reports steps re-measured at tolerance \(10^{-6}\) on 2000 test images.
+
+On MNIST we first used a convolutional field (\(1\times1\), \(3\times3\), \(1\times1\) convolutions, 64 filters, softplus, time concatenated to the input) acting directly on the image, with a linear head (45k parameters).
+Table~\ref{tab:mnist} shows what Section~\ref{sec:rescaling} predicts: AIT halts earlier than the NODE, but its field is faster and its steps do not fall with \(T^*\): at \(\lambda=10^{-3}\) it uses more steps than the NODE at the same accuracy.
+
+\begin{table}
+	\centering
+	\small
+	\caption{MNIST, softplus convolutional field, 50 epochs, mean \(\pm\) std over 3 runs. Steps are accepted solver steps per image at tolerance \(10^{-3}\). RMS speed of the field along test trajectories at \(t=0\) and \(t=0.2\) (run 0, 64 images).}
+	\label{tab:mnist}
+	\begin{tabular}{lcccc}
+		\toprule
+		Model                       & Accuracy (\%)        & \(T^*\) & Steps & RMS speed, \(t=0 \to 0.2\) \\
+		\midrule
+		NODE, \(T=1\)               & \(95.81 \pm 0.11\)   & 1.00    & 6.97  & \(1.4 \to 1.5\)              \\
+		AIT, \(\lambda=10^{-3}\)    & \(95.82 \pm 0.14\)   & 0.72    & 8.80  & \(3.9 \to 4.6\)               \\
+		AIT, \(\lambda=10^{-2}\)    & \(95.13 \pm 0.70\)   & 0.30    & 6.49  & \(8.2 \to 13.9\)              \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+On CIFAR-10 we used the ANODE architecture of \citet{dupont2019augmentedneuralodes} (\(p=10\) zero channels appended to the image, ReLU convolutions with time appended before each), whose reported accuracy (60.6\%) our baseline reproduces (Table~\ref{tab:cifar}).
+A hard speed cap at the baseline's peak speed does not help: AIT halts earlier but uses as many steps (Table~\ref{tab:cifar}, top).
+With the kinetic penalty at target speed \(\sqrt{\lambda/\mu}=0.55\), AIT does use fewer steps than the kinetic-regularised baseline (RNODE, \citealp{finlay2020trainneuralodeworld}) at \(T=1\), at a cost in accuracy (middle).
+However, RNODE trained at a fixed \(T=0.25\) is both more accurate and cheaper than AIT (bottom), and accuracy barely changes with \(T\): there is no input-dependent depth for AIT to exploit.
+
+\begin{table}
+	\centering
+	\small
+	\caption{CIFAR-10, ANODE (\(p=10\), 172k parameters), 10 epochs, single runs. Steps per image re-measured on 2000 test images. RNODE adds the kinetic penalty with \(\mu=0.33\); AIT with kinetic penalty uses \(\lambda=0.1\), \(\mu=0.33\).}
+	\label{tab:cifar}
+	\begin{tabular}{lcccc}
+		\toprule
+		Model                                     & Accuracy (\%) & \(T\) or mean \(T^*\) & Steps, tol \(10^{-3}\) & Steps, tol \(10^{-6}\) \\
+		\midrule
+		ANODE                                     & 60.74         & 1.00                  & 5.04                   & 21.3                   \\
+		AIT, cap 1.3, \(\lambda=0.1\)             & 61.20         & 0.59                  & 5.67                   & 20.1                   \\
+		\midrule
+		RNODE, \(T=1\)                            & 60.01         & 1.00                  & 4.98                   & 17.9                   \\
+		AIT + kinetic, \(\lambda=0.1\)            & 57.66         & 0.46                  & 4.00                   & 11.1                   \\
+		\midrule
+		RNODE, \(T=0.75\)                         & 60.99         & 0.75                  & 4.00                   & 15.3                   \\
+		RNODE, \(T=0.5\)                          & 59.70         & 0.50                  & 4.00                   & 13.1                   \\
+		RNODE, \(T=0.25\)                         & 59.15         & 0.25                  & 3.00                   & 9.0                    \\
+		\bottomrule
+	\end{tabular}
+\end{table}

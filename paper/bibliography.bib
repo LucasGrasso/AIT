@@ -40,7 +40,7 @@
   abstract = {An initial value problem for y′ = f(t, y) may have an associated event function g(t, y). An event is said to occur at t∗ when g(t∗, y(t∗)) = 0. We consider problems for which the definition of f(t, y) changes at the time of an event. A number of solvers locate events and restart the integration there so as to deal with the changes in f, but there is little theoretical support for what is done. Here we prove that with reasonable assumptions about the problem and the solver, the error of the numerical solution is qualitatively the same whether or not events occur. Numerical results obtained with a wide range of solvers confirm the theory developed here.}
 }
 @misc{banino2021pondernetlearningponder,
-  title         = {PonderNet: Learning to Ponder},
+  title         = {{PonderNet}: Learning to Ponder},
   author        = {Andrea Banino and Jan Balaguer and Charles Blundell},
   year          = {2021},
   eprint        = {2107.05407},
@@ -60,7 +60,7 @@
 @article{9927282,
   author   = {Pang, Dong and Le, Xinyi and Guan, Xinping and Wang, Jun},
   journal  = {IEEE Transactions on Neural Networks and Learning Systems},
-  title    = {LFT: Neural Ordinary Differential Equations With Learnable Final-Time},
+  title    = {{LFT}: Neural Ordinary Differential Equations With Learnable Final-Time},
   year     = {2024},
   volume   = {35},
   number   = {5},
@@ -69,18 +69,18 @@
   doi      = {10.1109/TNNLS.2022.3213308}
 }
 @article{tsitouras2011runge,
-  title     = {Runge–Kutta pairs of order 5 (4) satisfying only the first column simplifying assumption},
+  title     = {{R}unge--{K}utta pairs of order 5 (4) satisfying only the first column simplifying assumption},
   author    = {Tsitouras, Ch},
   journal   = {Computers \& Mathematics with Applications},
   volume    = {62},
   number    = {2},
-  pages     = {770–775},
+  pages     = {770-775},
   year      = {2011},
   publisher = {Elsevier},
   doi       = {10.1016/j.camwa.2011.06.002}
 }
 @misc{massaroli2021dissectingneuralodes,
-  title         = {Dissecting Neural ODEs},
+  title         = {Dissecting Neural {ODEs}},
   author        = {Stefano Massaroli and Michael Poli and Jinkyoo Park and Atsushi Yamashita and Hajime Asama},
   year          = {2021},
   eprint        = {2002.08071},
@@ -110,7 +110,7 @@
 %optimistix
 %optax
 @misc{kingma2017adammethodstochasticoptimization,
-      title={Adam: A Method for Stochastic Optimization}, 
+      title={{Adam}: A Method for Stochastic Optimization}, 
       author={Diederik P. Kingma and Jimmy Ba},
       year={2017},
       eprint={1412.6980},
@@ -149,11 +149,82 @@
       url={https://arxiv.org/abs/1710.10121}, 
 }
 @misc{dupont2019augmentedneuralodes,
-      title={Augmented Neural ODEs}, 
+      title={Augmented Neural {ODEs}}, 
       author={Emilien Dupont and Arnaud Doucet and Yee Whye Teh},
       year={2019},
       eprint={1904.01681},
       archivePrefix={arXiv},
       primaryClass={stat.ML},
       url={https://arxiv.org/abs/1904.01681}, 
+}
+@inproceedings{finlay2020trainneuralodeworld,
+	title     = {How to Train Your Neural {ODE}: the World of {J}acobian and Kinetic Regularization},
+	author    = {Finlay, Chris and Jacobsen, J{\"o}rn-Henrik and Nurbekyan, Levon and Oberman, Adam M.},
+	booktitle = {Proceedings of the 37th International Conference on Machine Learning},
+	series    = {Proceedings of Machine Learning Research},
+	volume    = {119},
+	pages     = {3154--3164},
+	year      = {2020},
+	eprint    = {2002.02798},
+	url       = {https://arxiv.org/abs/2002.02798},
+	archivePrefix = {arXiv}
+}
+
+@inproceedings{kidger2020neuralcontrolleddifferentialequations,
+	title     = {Neural Controlled Differential Equations for Irregular Time Series},
+	author    = {Kidger, Patrick and Morrill, James and Foster, James and Lyons, Terry},
+	booktitle = {Advances in Neural Information Processing Systems},
+	volume    = {33},
+	year      = {2020},
+	eprint    = {2005.08926},
+	url       = {https://arxiv.org/abs/2005.08926},
+	archivePrefix = {arXiv}
+}
+
+@misc{morrill2021neuralcontrolleddifferentialequations,
+	title         = {Neural Controlled Differential Equations for Online Prediction Tasks},
+	author        = {Morrill, James and Kidger, Patrick and Yang, Lingyi and Lyons, Terry},
+	year          = {2021},
+	eprint        = {2106.11028},
+	url           = {https://arxiv.org/abs/2106.11028},
+	archivePrefix = {arXiv},
+	primaryClass  = {cs.LG}
+}
+
+@misc{bagnall2018uea,
+	title         = {The {UEA} Multivariate Time Series Classification Archive},
+	author        = {Bagnall, Anthony and Dau, Hoang Anh and Lines, Jason and Flynn, Michael and Large, James and Bostrom, Aaron and Southam, Paul and Keogh, Eamonn},
+	year          = {2018},
+	eprint        = {1811.00075},
+	url           = {https://arxiv.org/abs/1811.00075},
+	archivePrefix = {arXiv},
+	primaryClass  = {cs.LG}
+}
+
+@inproceedings{teerapittayanon2016branchynet,
+	title     = {{BranchyNet}: Fast Inference via Early Exiting from Deep Neural Networks},
+	author    = {Teerapittayanon, Surat and McDanel, Bradley and Kung, H. T.},
+	booktitle = {23rd International Conference on Pattern Recognition (ICPR)},
+	pages     = {2464--2469},
+	year      = {2016}
+}
+
+@article{xing2012earlyclassification,
+	title   = {Early Classification on Time Series},
+	author  = {Xing, Zhengzheng and Pei, Jian and Yu, Philip S.},
+	journal = {Knowledge and Information Systems},
+	volume  = {31},
+	number  = {1},
+	pages   = {105--127},
+	year    = {2012}
+}
+
+@article{dormand1980family,
+	title   = {A Family of Embedded {R}unge-{K}utta Formulae},
+	author  = {Dormand, J. R. and Prince, P. J.},
+	journal = {Journal of Computational and Applied Mathematics},
+	volume  = {6},
+	number  = {1},
+	pages   = {19--26},
+	year    = {1980}
 }

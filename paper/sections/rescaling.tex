@@ -1,0 +1,48 @@
+Penalising \(T^*\) is meant to reduce computation, but for a NODE the integration time is not an intrinsic quantity: the same map can be realised in any amount of time.
+
+Let \(x\) solve \(\dot x = f(x,t)\) on \([t_0, t_0 + T]\); take \(t_0=0\) for simplicity.
+For any \(c>0\), define the rescaled field \(f_c(y,s) = c\, f(y, cs)\).
+Then \(y(s) = x(cs)\) solves \(\dot y = f_c(y,s)\) with \(y(0)=x(0)\), and \(y(T/c) = x(T)\).
+The same holds for an AIT-NODE: with \(\tilde h_c(y,s) = c\,\tilde h(y, cs)\),
+\begin{equation}
+	A_c(s) = \int_0^s c\,\tilde h(x(c\sigma), c\sigma)\, d\sigma = A(cs), \qquad
+	\bar x_c(s) = \int_0^s c\,\tilde h(x(c\sigma), c\sigma)\, x(c\sigma)\, d\sigma = \bar x(cs),
+\end{equation}
+so the event fires at \(T^*/c\) and both readouts \(x(T^*)\) and \(\bar x(T^*)\) are unchanged.
+For \(c\geq 1\) the rescaled halting rate still satisfies the floor of Section~\ref{sec:ait}, since \(c\,\tilde h = \big(c\,h + \tfrac{c-1}{T_{\max}}\big) + \tfrac{1}{T_{\max}}\) with the bracket positive.
+Hence, if the networks \(f\) and \(h\) can represent \(f_c\) and \(\tilde h_c\) (which requires time as an input, as in all our models), the ponder penalty \(\lambda\,\mathcal{T}\) can be driven towards zero with no change in the task loss.
+
+The rescaling does not change the number of solver steps either.
+An explicit Runge--Kutta method with error control applied to the rescaled problem with step \(\delta/c\) produces exactly the stages, error estimates and accepted states of the original problem with step \(\delta\).
+With the same tolerances, the controller therefore accepts the same sequence of steps, up to the choice of the initial step and the step-size limits.
+Shrinking \(T^*\) by rescaling saves no computation: it only makes the vector field faster.
+Penalising \(T^*\) thus rewards the network for compressing the same trajectory into less time, and in practice this is what happens (Section~\ref{sec:exp-images}).
+The argument does not involve AIT specifically; it applies to any method that learns or penalises the integration time of a NODE whose field receives time as input, and approximately to any field expressive enough to scale its own output.
+Path length \(\int \lVert f\rVert\, dt\) does not fix it either, since it is invariant to the rescaling.
+
+The penalty measures computation only if the speed of the dynamics is bounded.
+A hard bound on the root-mean-square (RMS) speed, \(f \leftarrow f / \max\big(1, \mathrm{rms}(f)/v_{\max}\big)\), does so, but introduces the cap \(v_{\max}\) as a hyperparameter that must match the natural speed of the model.
+A soft alternative is the kinetic-energy penalty of \citet{finlay2020trainneuralodeworld},
+\begin{equation}
+	\hat{\mathcal{L}} = \mathcal{L} + \lambda\,\mathcal{T} + \mu\,\mathcal{E}, \qquad
+	\mathcal{E} = \frac{1}{K}\sum_{i=1}^K \int_{t_0}^{T^*_{x_i}} \mathrm{mean}\big(f(x_i(t),t)^2\big)\, dt,
+\end{equation}
+integrated alongside the state.
+Under rescaling, \(\mathcal{T}\) scales as \(1/c\) and \(\mathcal{E}\) as \(c\), so the loophole closes.
+
+The penalty also fixes the speed at which the network traverses its trajectories.
+The rescaling argument extends to any reparametrisation of time, so the network can traverse the same path at any speed profile.
+For one input, let \(v(t) = \mathrm{rms}\big(f(x(t),t)\big)\) be the speed and \(L = \int_0^{T^*} v\, dt\) the RMS length of the path, which does not depend on the parametrisation.
+The penalty of that input is \(\lambda T^* + \mu \int_0^{T^*} v^2\, dt\) (with \(t_0=0\) as above).
+By the Cauchy--Schwarz inequality, \(L^2 = \big(\int_0^{T^*} v\, dt\big)^2 \leq T^* \int_0^{T^*} v^2\, dt\), with equality if and only if \(v\) is constant, so
+\begin{equation}
+	\lambda T^* + \mu \int_0^{T^*} v^2\, dt \;\geq\; \lambda T^* + \mu \frac{L^2}{T^*} \;\geq\; 2L\sqrt{\lambda\mu},
+\end{equation}
+where the second inequality is between the arithmetic and geometric means.
+Both are equalities exactly when the path is traversed at the constant speed
+\begin{equation}
+	v^* = \sqrt{\lambda/\mu}, \qquad \text{that is,} \qquad T^* = L\sqrt{\mu/\lambda}.
+\end{equation}
+Since the penalty is a sum over inputs, the bound holds for each input separately.
+At the optimum every input moves at the same speed \(v^*\), the halting time is proportional to the length of the path, and the two penalties together become a path-length penalty \(2\sqrt{\lambda\mu}\,L\).
+The ratio \(\lambda/\mu\) therefore only sets the speed, and the product \(\lambda\mu\) sets how strongly long paths are penalised.

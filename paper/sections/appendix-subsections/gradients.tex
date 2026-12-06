@@ -45,3 +45,22 @@ so the crossing is always transversal and the entries of \(v\) coming from the e
 
 The vector-Jacobian product (VJP) necessary to calculate \(\dfrac{d \mathcal{\hat{L}}}{d \Theta}\) can be computed with a single \(ODESolve\) \citep{chen2021learningneuraleventfunctions}.
 This proves that our approach is differentiable.
+
+The same expressions show how little the halting unit learns from.
+With the endpoint readout used on CharacterTrajectories, the loss depends on \(z(T^*)\) only through \(x(T^*)\), so
+\begin{equation}
+	\dfrac{\partial\hat{\mathcal{L}}}{\partial z(T^*)} = \begin{bmatrix}
+		\dfrac{\partial \mathcal{L}}{\partial x(T^*)} \\
+		0                                             \\
+		0
+	\end{bmatrix}, \qquad
+	\dfrac{d\hat{\mathcal{L}}}{dT^*} = \lambda + \left(\dfrac{\partial \mathcal{L}}{\partial x(T^*)}\right)^T f(x(T^*), T^*, \theta).
+\end{equation}
+The halting parameters \(\psi\) do not affect the trajectory \(x\), and enter \(z(T^*)\) only through \(A\), so
+\begin{equation}
+	\dfrac{d\hat{\mathcal{L}}}{d\psi} = -\dfrac{1}{\tilde{h}(x(T^*), T^*, \psi)}\, \dfrac{d\hat{\mathcal{L}}}{dT^*}\, \dfrac{\partial A(T^*)}{\partial \psi}. \label{eq:halting-gradient}
+\end{equation}
+For each input, the halting unit therefore receives a single scalar, \(d\hat{\mathcal{L}}/dT^*\), evaluated at \(T^*\).
+It compares the marginal cost \(\lambda\) of integrating a little longer with the rate at which the task loss changes along the current direction of motion \(f\).
+This signal is local: it tells the halting unit whether to move \(T^*\) slightly earlier or later, but not how the loss would behave at distant times, so an input that would already be classified correctly much earlier receives no signal to stop there.
+With the mean-field readout, \(\psi\) also receives gradient through \(\bar x\), but the term that comes from \(T^*\) has the same local form.

@@ -1,0 +1,17 @@
+We see three reasons why AIT loses to the confidence threshold, of which only the first is specific to the images.
+First, in a NODE the halting time is not a cost unless speed is constrained (Section~\ref{sec:rescaling}), and once it is constrained, image classification with augmented NODEs gains little from integrating longer, so per-input halting has nothing to exploit.
+Second, the training signal for the halting unit is weak.
+The only gradient it receives comes through \(T^*\) (Eq.~\eqref{eq:halting-gradient}, Appendix~\ref{sec:gradient_analysis}): \(d\hat{\mathcal L}/dT^*\) evaluated at a single point says whether this input should stop slightly earlier or later, not which inputs are easy.
+The result is a halting time that drifts as a whole with \(\lambda\) but hardly differentiates between inputs (Section~\ref{sec:exp-chartraj}).
+Third, the comparison is unequal in a way that favours the threshold.
+The threshold model's classifier is trained to be right at every prefix, and the stopping rule reads off that classifier's own confidence, which is a direct estimate of whether stopping now is safe.
+AIT's classifier is trained only at the AIT model's own \(T^*\), and its halting unit must learn the same information separately from the hidden state.
+
+These observations suggest two changes that we have not tested: training the classifier at every time, weighted by the halting distribution, as PonderNet does in discrete time \citep{banino2021pondernetlearningponder}, which also gives the halting unit gradient from the whole trajectory; and feeding the classifier's confidence to the halting unit.
+The second would make AIT a learned, differentiable version of the threshold rule.
+
+Our study has several limitations.
+The image results are single runs of 10 epochs (except the first MNIST sweep), and we use them only for the large effects (the speed-up and the fixed-time comparison); smaller accuracy differences between image models are within noise.
+We did not run the CIFAR-10 study to convergence, as 50-epoch runs with several seeds were beyond our compute budget.
+CharacterTrajectories is a single dataset with a small test set (423 series), and our full-series accuracy is about one point below the one reported by \citet{kidger2020neuralcontrolleddifferentialequations}.
+Finally, the threshold rule is evaluated on a time grid of spacing 0.05, and its steps are those of a solve to the stopping time, which assumes the confidence check itself is free.
