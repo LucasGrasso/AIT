@@ -106,13 +106,11 @@
 \maketitle
 
 \begin{abstract}
-	We introduce \textit{Adaptive Integration Time} (AIT), a continuous-time analogue of Adaptive Computation Time for Neural Ordinary Differential Equations (NODEs).
-	AIT augments the ODE state with a learned halting rate whose accumulated value triggers a solver event, giving each input its own integration time; the mechanism is deterministic, differentiable, guaranteed to halt, and applicable to any NODE.
-	It was meant to save computation by penalising the integration time, and in our experiments it did not.
-	We show that for NODEs the penalty can be met by speeding up the vector field, a consequence of time-rescaling invariance that leaves the outputs and the number of adaptive solver steps unchanged; on MNIST the halting time falls while solver steps rise.
-	A kinetic-energy penalty closes this loophole, with a closed-form optimal speed, but on CIFAR-10 AIT then does no better than a fixed shorter integration time.
-	On CharacterTrajectories, a neural controlled differential equation in which stopping earlier truly reads less data, AIT uses about 15\% fewer solver steps than a fixed integration time at the same accuracy, but a confidence threshold on a classifier trained at every prefix is more accurate for the same number of solver steps, and AIT's halting times barely vary between inputs.
-	We analyse why, and report the method and these negative results for others who attempt to learn integration times.
+	We introduce \textit{Adaptive Integration Time} (AIT), a continuous-time analogue of Adaptive Computation Time for Neural Ordinary Differential Equations (NODEs), in which a learned halting rate, accumulated along the trajectory, triggers a solver event that ends integration.
+	The mechanism is deterministic, differentiable and guaranteed to halt, but penalising the integration time did not save computation in our experiments.
+	In a NODE the penalty can be met by speeding up the vector field, which leaves the outputs and the solver steps unchanged; a kinetic-energy penalty closes this loophole, but on CIFAR-10 AIT then does no better than a fixed shorter integration time.
+	On CharacterTrajectories, with a neural controlled differential equation in which stopping earlier reads less data, AIT beats fixed integration times but loses to a simple confidence threshold.
+	We report the method and these negative results for others who attempt to learn integration times.
 \end{abstract}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -179,6 +177,7 @@ The authors also thank Facundo Sapienza for helpful discussions.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\appendix
 \section{Appendix}
 \input{sections/appendix}
 

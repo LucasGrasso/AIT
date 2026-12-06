@@ -19,7 +19,7 @@ Our findings are:
 	      On the concentric annuli task, the input-dependent end time lets AIT represent a function that a fixed-time NODE cannot (Section~\ref{sec:exp-annuli}).
 	\item \textbf{Penalising the integration time of a NODE does not reduce computation by itself.}
 	      Because reparametrising time leaves the learned map unchanged, any halting time can be shrunk by speeding up the vector field, with no change in outputs and no change in the number of adaptive solver steps (Section~\ref{sec:rescaling}).
-	      We observe exactly this on MNIST: the halting time drops while the solver steps rise.
+	      We observe this on MNIST: the halting time drops, but the solver steps do not fall with it.
 	      A kinetic-energy penalty \citep{finlay2020trainneuralodeworld} removes the loophole and has a closed-form optimal speed.
 	\item \textbf{When time is real, learned halting loses to a simple confidence rule.}
 	      With the speed loophole closed, on CIFAR-10 a fixed shorter integration time is at least as good as AIT.

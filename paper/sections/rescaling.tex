@@ -29,3 +29,20 @@ A soft alternative is the kinetic-energy penalty of \citet{finlay2020trainneural
 \end{equation}
 integrated alongside the state.
 Under rescaling, \(\mathcal{T}\) scales as \(1/c\) and \(\mathcal{E}\) as \(c\), so the loophole closes.
+
+The penalty also fixes the speed at which the network traverses its trajectories.
+The rescaling argument extends to any reparametrisation of time, so the network can traverse the same path at any speed profile.
+For one input, let \(v(t) = \mathrm{rms}\big(f(x(t),t)\big)\) be the speed and \(L = \int_0^{T^*} v\, dt\) the RMS length of the path, which does not depend on the parametrisation.
+The penalty of that input is \(\lambda T^* + \mu \int_0^{T^*} v^2\, dt\) (with \(t_0=0\) as above).
+By the Cauchy--Schwarz inequality, \(L^2 = \big(\int_0^{T^*} v\, dt\big)^2 \leq T^* \int_0^{T^*} v^2\, dt\), with equality if and only if \(v\) is constant, so
+\begin{equation}
+	\lambda T^* + \mu \int_0^{T^*} v^2\, dt \;\geq\; \lambda T^* + \mu \frac{L^2}{T^*} \;\geq\; 2L\sqrt{\lambda\mu},
+\end{equation}
+where the second inequality is between the arithmetic and geometric means.
+Both are equalities exactly when the path is traversed at the constant speed
+\begin{equation}
+	v^* = \sqrt{\lambda/\mu}, \qquad \text{that is,} \qquad T^* = L\sqrt{\mu/\lambda}.
+\end{equation}
+Since the penalty is a sum over inputs, the bound holds for each input separately.
+At the optimum every input moves at the same speed \(v^*\), the halting time is proportional to the length of the path, and the two penalties together become a path-length penalty \(2\sqrt{\lambda\mu}\,L\).
+The ratio \(\lambda/\mu\) therefore only sets the speed, and the product \(\lambda\mu\) sets how strongly long paths are penalised.
