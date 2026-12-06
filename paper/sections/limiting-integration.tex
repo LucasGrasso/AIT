@@ -1,6 +1,6 @@
-As mentioned before, our goal is to limit computation in NODEs.
+The motivation for AIT is to limit computation in NODEs.
 We therefore introduce a regularization term that penalizes the integration time \(T^*\), which we use as a proxy for computational cost.
-It is only a proxy: with learned dynamics, a shorter \(T^*\) does not necessarily imply fewer solver steps.
+It is only a proxy: with learned dynamics, a shorter \(T^*\) does not necessarily imply fewer solver steps, and Section~\ref{sec:rescaling} shows that for a NODE it implies nothing at all unless the speed of the dynamics is constrained.
 Given inputs \(X=(x_1,\cdots,x_K)\) and labels \(Y=(y_1,\cdots,y_K)\) we define the ponder cost of \(X\) as the mean integration time:
 \begin{equation}
 	\mathcal{T}(X, \Theta) = \frac{1}{K}\sum^{K}_{i=1}

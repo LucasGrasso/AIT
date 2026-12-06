@@ -61,7 +61,7 @@
 
 
 % Note. For the workshop paper template, both \title{} and \workshoptitle{} are required, with the former indicating the paper title shown in the title and the latter indicating the workshop title displayed in the footnote. 
-\title{Adaptive integration time for Neural Ordinary Differential Equations}
+\title{Learning When to Stop:\\ Adaptive integration time for Neural Ordinary Differential Equations}
 
 
 % The \author macro works with any number of authors. There are two commands
@@ -106,9 +106,13 @@
 \maketitle
 
 \begin{abstract}
-	This work introduces \textit{Adaptive Integration Time} (AIT), a method that allows Neural Ordinary Differential Equations (NODEs) to dynamically learn a per-input integration time.
-	AIT augments the ODE state with a learned halting unit whose accumulated activation triggers a solver event that terminates integration, yielding a per-input continuous depth.
-	The mechanism is deterministic, differentiable, applicable to any NODE, and trained with a regularization term that penalizes longer integration times.
+	We introduce \textit{Adaptive Integration Time} (AIT), a continuous-time analogue of Adaptive Computation Time for Neural Ordinary Differential Equations (NODEs).
+	AIT augments the ODE state with a learned halting rate whose accumulated value triggers a solver event, giving each input its own integration time; the mechanism is deterministic, differentiable, guaranteed to halt, and applicable to any NODE.
+	It was meant to save computation by penalising the integration time, and in our experiments it did not.
+	We show that for NODEs the penalty can be met by speeding up the vector field, a consequence of time-rescaling invariance that leaves the outputs and the number of adaptive solver steps unchanged; on MNIST the halting time falls while solver steps rise.
+	A kinetic-energy penalty closes this loophole, with a closed-form optimal speed, but on CIFAR-10 AIT then does no better than a fixed shorter integration time.
+	On CharacterTrajectories, a neural controlled differential equation in which stopping earlier truly reads less data, AIT uses about 15\% fewer solver steps than a fixed integration time at the same accuracy, but a confidence threshold on a classifier trained at every prefix is more accurate for the same number of solver steps, and AIT's halting times barely vary between inputs.
+	We analyse why, and report the method and these negative results for others who attempt to learn integration times.
 \end{abstract}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -126,7 +130,7 @@
 \section{Preliminaries}
 \input{sections/preliminaries}
 
-\section{Adaptive Integration Time (AIT)}
+\section{Adaptive Integration Time (AIT)} \label{sec:ait}
 \input{sections/ait}
 
 %-----------------------------------------------------
@@ -139,8 +143,21 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\section{Integration time is not computation: time rescaling} \label{sec:rescaling}
+\input{sections/rescaling}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 \section{Experiments}
 \input{sections/experiments}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Discussion} \label{sec:discussion}
+\input{sections/discussion}
+
+\section{Conclusion}
+\input{sections/conclusion}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -151,7 +168,7 @@ The code to reproduce the results provided in the experiments is available publi
 
 \section{Acknowledgements}
 
-The authors used Claude Opus 4.7 and Claude Opus 4.8 (Anthropic) for coding assistance and coding revisions.
+The authors used Claude Opus versions 4.7, 4.8 and 5.5 (Anthropic) for coding assistance, running experiments and revisions of the text.
 All code, results, equations, and conclusions were manually verified by the authors.
 The authors also thank Facundo Sapienza for helpful discussions.
 
