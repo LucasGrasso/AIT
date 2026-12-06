@@ -1,14 +1,29 @@
 In many tasks, the computational effort required to process different inputs varies significantly and unpredictably, and in many cases is unrelated to input size.
-In the Neural Ordinary differential Equations (NODEs) paradigm \citep{chen2019neuralordinarydifferentialequations}, the depth of compute is governed by the integration time of the state trajectory.
+In the Neural Ordinary Differential Equations (NODEs) paradigm \citep{chen2019neuralordinarydifferentialequations}, the depth of compute is governed by the integration time of the state trajectory.
 However, standard NODEs require that the integration time be defined beforehand, which impedes the capacity to dynamically allocate computational resources based on the input difficulty.
 
-In a discrete setting, algorithms such as Adaptive Computation Time (ACT) \citep{graves2017adaptivecomputationtimerecurrent} and PonderNet \citep{banino2021pondernetlearningponder} successfully allow RNNs to dynamically halt computation.
+In a discrete setting, algorithms such as Adaptive Computation Time (ACT) \citep{graves2017adaptivecomputationtimerecurrent} and PonderNet \citep{banino2021pondernetlearningponder} allow RNNs to dynamically halt computation.
 Bridging this to continuous-time models requires a mechanism to implicitly terminate integration.
 
-We define a continuous time analogue of ACT, leveraging the mathematical framework of the Neural Event ODE \citep{chen2021learningneuraleventfunctions} and event handling for ODE solvers \citep{SHAMPINE200043}, allowing the network to implicitly determine its own halting time by continuously accumulating a halting probability, governed by a \textit{halting unit} \(h\) whose activation represents the instantaneous rate of halting.
-Computation terminates dynamically via a threshold-based event function the exact moment this accumulated probability reaches 1.
-The resulting continuous halting distribution is then used to define a mean-field expected output for the system.
+We define a continuous-time analogue of ACT, \textit{Adaptive Integration Time} (AIT), leveraging the framework of the Neural Event ODE \citep{chen2021learningneuraleventfunctions} and event handling for ODE solvers \citep{SHAMPINE200043}.
+A \textit{halting unit} \(h\), whose activation represents the instantaneous rate of halting, is accumulated along the trajectory, and integration terminates at the exact moment the accumulated halting probability reaches 1.
+The mechanism is deterministic and differentiable, always halts before a chosen maximum time, and applies to any NODE.
+To make the network use less computation, the integration time is penalised as a proxy for cost.
 
-We encourage the network to use less computation by penalizing the integration time, used here as a proxy for cost.
-
-Previous work \citep{chen2021learningneuraleventfunctions} allows for differentiation through event functions, so this allows for the differentiation of our approach (Appendix~\ref{sec:gradient_analysis}).
+The idea is natural, and this paper reports what happened when we tested it.
+In short, AIT works as a mechanism but did not, in our experiments, deliver the computational savings that motivated it.
+We report the method together with the reasons it fell short, since both seem useful to anyone attempting to learn integration times in continuous-depth models.
+Our findings are:
+\begin{itemize}
+	\item \textbf{The mechanism.} The halting time \(T^*\) is guaranteed to exist, is unique, and has bounded gradients (Section~\ref{sec:ait}, Appendix~\ref{sec:gradient_analysis}).
+	      On the concentric annuli task, the input-dependent end time lets AIT represent a function that a fixed-time NODE cannot (Section~\ref{sec:exp-annuli}).
+	\item \textbf{Penalising the integration time of a NODE does not reduce computation by itself.}
+	      Because reparametrising time leaves the learned map unchanged, any halting time can be shrunk by speeding up the vector field, with no change in outputs and no change in the number of adaptive solver steps (Section~\ref{sec:rescaling}).
+	      We observe exactly this on MNIST: the halting time drops while the solver steps rise.
+	      A kinetic-energy penalty \citep{finlay2020trainneuralodeworld} removes the loophole and has a closed-form optimal speed.
+	\item \textbf{When time is real, learned halting loses to a simple confidence rule.}
+	      With the speed loophole closed, on CIFAR-10 a fixed shorter integration time is at least as good as AIT.
+	      On CharacterTrajectories, a neural controlled differential equation (CDE) \citep{kidger2020neuralcontrolleddifferentialequations} where time is data time and cannot be rescaled, AIT reads less of each series than a fixed-time model at the same accuracy, but stopping when the softmax confidence of a classifier trained at every prefix crosses a threshold is better at every operating point (Section~\ref{sec:exp-chartraj}).
+	      AIT's halting times barely vary between inputs.
+\end{itemize}
+We close with an analysis of why AIT fails and of what a learned halting rule would need in order to be worth its cost (Section~\ref{sec:discussion}).
