@@ -12,7 +12,8 @@
 
 \cite{massaroli2021dissectingneuralodes} showed that adaptive depth can overcome this limitation.
 AIT-NODE also learns an input-dependent integration time, which depends on the state trajectory.
-For the following experiments we used \(r_1=0.5, r_2=1, r_3=1.5\) and defined \(f\) as a depth 2 MLP with a hidden dimension of 64.
+These experiments used the Tsit5 solver \citep{tsitouras2011runge} in 64-bit precision with relative and absolute tolerances of \(10^{-5}\).
+We used \(r_1=0.5, r_2=1, r_3=1.5\) and defined \(f\) as a depth 2 MLP with a hidden dimension of 64.
 The tanh activation function was used.
 \(h\) was defined similarly but with depth 1.
 The time was concatenated to the state.
