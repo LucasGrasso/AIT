@@ -31,13 +31,16 @@ class ImgODEClassifier(eqx.Module):
         arch="conv",
         augment=0,
         cap=None,
+        kinetic=False,
     ):
         """Every solver step is kept for the backward pass, so nothing is
         recomputed; max_steps bounds that memory.
 
         arch="anode" is the field of Dupont et al. (2019); augment adds that
         many zero channels to the image (ANODE); cap bounds the RMS speed of
-        the field, so that time is a real cost (see conv_field.cap_speed)."""
+        the field, so that time is a real cost (see conv_field.cap_speed);
+        kinetic=True makes the model also return the kinetic energy of the
+        trajectory, for a penalty that does the same smoothly."""
         k = jax.random.split(key, 3)
         c = channels + augment
         if arch == "anode":
@@ -51,6 +54,7 @@ class ImgODEClassifier(eqx.Module):
             solver=SOLVERS[solver](),
             max_steps=max_steps,
             adjoint=dfx.RecursiveCheckpointAdjoint(checkpoints=max_steps),
+            kinetic=kinetic,
         )
         if model == "ait":
             halt = ConvHaltUnit(
@@ -66,6 +70,6 @@ class ImgODEClassifier(eqx.Module):
         if self.augment:
             zeros = jnp.zeros((imgs.shape[0], self.augment, *imgs.shape[2:]))
             imgs = jnp.concatenate([imgs, zeros.astype(imgs.dtype)], axis=1)
-        x_out, T, steps = self.ode(imgs)
+        x_out, T, steps, *kinetic = self.ode(imgs)  # kinetic: [E] or []
         logits = jax.vmap(lambda z: self.head(z.reshape(-1)))(x_out)
-        return logits, T, steps
+        return logits, T, steps, *kinetic

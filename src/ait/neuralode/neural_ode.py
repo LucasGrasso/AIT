@@ -17,6 +17,7 @@ class NeuralODE(eqx.Module):
     stepsize_controller: dfx.AbstractStepSizeController = eqx.field(static=True)
     solver: dfx.AbstractSolver = eqx.field(static=True, default=dfx.Tsit5())
     adjoint: dfx.AbstractAdjoint = eqx.field(static=True)
+    kinetic: bool = eqx.field(static=True, default=False)
 
     def __init__(
         self,
@@ -30,8 +31,12 @@ class NeuralODE(eqx.Module):
         solver=None,
         stepsize_controller=None,
         adjoint=None,
+        kinetic=False,
     ):
+        """kinetic=True also integrates the kinetic energy E = int_0^T mean(f^2) dt
+        and returns it as a fourth output (as in AITNeuralODE)."""
         self.f = f
+        self.kinetic = kinetic
         self.T, self.tol, self.dt0, self.max_steps = T, tol, dt0, max_steps
         self.dense, self.save_interval = dense, save_interval
         if solver is not None:
@@ -44,8 +49,11 @@ class NeuralODE(eqx.Module):
         # stores up to n steps, so a solve with fewer steps recomputes nothing.
         self.adjoint = dfx.RecursiveCheckpointAdjoint() if adjoint is None else adjoint
 
-    def _vector_field(self, t, x, args):
-        return self.f(t, x, args)
+    def _vector_field(self, t, state, args):
+        if not self.kinetic:
+            return self.f(t, state, args)
+        dx = self.f(t, state[0], args)
+        return (dx, jnp.mean(dx**2))  # d/dt [x, E]
 
     def _saveat(self):
         if self.dense:
@@ -60,7 +68,7 @@ class NeuralODE(eqx.Module):
             t0=0.0,
             t1=self.T,
             dt0=self.dt0,
-            y0=x0,
+            y0=(x0, jnp.zeros(())) if self.kinetic else x0,
             args=args,
             saveat=self._saveat(),
             stepsize_controller=self.stepsize_controller,
@@ -70,7 +78,11 @@ class NeuralODE(eqx.Module):
         assert sol.ys is not None and sol.ts is not None
         steps = sol.stats["num_steps"]
         if self.dense:
-            return sol.ys, sol.ts, steps  # ys: (n_save, *state), ts: (n_save,)
+            # ys: (n_save, *state), or the pair (x, E) of such; ts: (n_save,)
+            return sol.ys, sol.ts, steps
+        if self.kinetic:
+            x, E = sol.ys
+            return x[-1], self.T, steps, E[-1]
         return sol.ys[-1], self.T, steps
 
     def __call__(self, x, args=None):  # x: (B, *shape)

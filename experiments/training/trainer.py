@@ -16,6 +16,9 @@ class Trainer:
     score_fn(out, y)     -> (agg_sum, count)  addable over batches
     lam                  -> weight of the ponder penalty `lam * T.mean()`;
                             NODE runs pass lam=0.
+    mu                   -> weight of the kinetic penalty `mu * E.mean()`, for
+                            models built with kinetic=True, which return the
+                            kinetic energy E as a fourth output.
     args_fn(key, x)      -> extra per-batch argument for `model(x, args)`. None (the default) calls
                             `model(x)`, so deterministic tasks are untouched and
                             no PRNG state has to live inside the model.
@@ -27,13 +30,14 @@ class Trainer:
         task_loss_fn,
         score_fn,
         lam=0.0,
+        mu=0.0,
         log_every=10,
         args_fn=None,
     ):
         self.optimizer = optimizer
         self.task_loss_fn = task_loss_fn
         self.score_fn = score_fn
-        self.lam = lam
+        self.lam, self.mu = lam, mu
         self.log_every = log_every
         self.args_fn = args_fn
 
@@ -43,20 +47,20 @@ class Trainer:
     @eqx.filter_jit
     def train_step(self, model, opt_state, x, y, key=None):
         def loss_fn(m):
-            out, T, _ = self._call(m, x, key)
+            res = self._call(m, x, key)
+            out, T = res[0], res[1]
             task = self.task_loss_fn(out, y)
             ponder = self.lam * T.mean()
-            return task + ponder, (task, ponder)
+            kinetic = self.mu * res[3].mean() if len(res) > 3 else jnp.array(0.0)
+            return task + ponder + kinetic, (task, ponder, kinetic)
 
-        (_, (task, ponder)), grads = eqx.filter_value_and_grad(loss_fn, has_aux=True)(
-            model
-        )
+        (_, aux), grads = eqx.filter_value_and_grad(loss_fn, has_aux=True)(model)
         updates, opt_state = self.optimizer.update(grads, opt_state)
-        return eqx.apply_updates(model, updates), opt_state, task, ponder
+        return eqx.apply_updates(model, updates), opt_state, *aux
 
     @eqx.filter_jit
     def eval_step(self, model, x, y, key=None):
-        out, T, steps = self._call(model, x, key)
+        out, T, steps = self._call(model, x, key)[:3]
         task_sum = self.task_loss_fn(out, y) * y.shape[0]
         score_sum, _ = self.score_fn(out, y)
         return score_sum, task_sum, T.sum(), steps.sum()
@@ -82,17 +86,18 @@ class Trainer:
         for epoch in range(epochs):
             t0 = time.time()
 
-            task_acc = ponder_acc = jnp.array(0.0)
+            task_acc = ponder_acc = kinetic_acc = jnp.array(0.0)
             for xb, yb in train_loader:
                 x, y = to_jax(xb, yb)
                 step_key = None
                 if train_key is not None:
                     train_key, step_key = jax.random.split(train_key)
-                model, opt_state, task, ponder = self.train_step(
+                model, opt_state, task, ponder, kinetic = self.train_step(
                     model, opt_state, x, y, step_key
                 )
                 task_acc = task_acc + task
                 ponder_acc = ponder_acc + ponder
+                kinetic_acc = kinetic_acc + kinetic
             n = len(train_loader)
 
             total = 0
@@ -113,6 +118,7 @@ class Trainer:
                 lam=self.lam,
                 task_loss=float(task_acc) / n,
                 ponder_loss=float(ponder_acc) / n,
+                **({"mu": self.mu, "kinetic_loss": float(kinetic_acc) / n} if self.mu else {}),
                 test_score=float(score_acc) / total,
                 test_task_loss=float(task_eval) / total,
                 test_steps=float(steps_acc) / total,

@@ -53,6 +53,13 @@ def main():
         "--cap", type=float, default=None, help="bound on the field's RMS speed"
     )
     p.add_argument(
+        "--mu",
+        type=float,
+        default=0.0,
+        help="weight of the kinetic-energy penalty; with lam it sets the speed "
+        "sqrt(lam / mu) that the model settles at",
+    )
+    p.add_argument(
         "--x64",
         action=argparse.BooleanOptionalAction,
         default=False,
@@ -67,7 +74,7 @@ def main():
         f"jax devices: {jax.devices()} | dataset={args.dataset} "
         f"| model={args.model} | lam={args.lam} | {args.solver} tol={args.tol} "
         f"| {'64' if args.x64 else '32'}-bit | arch={args.arch} "
-        f"augment={args.augment} cap={args.cap} t_max={args.t_max}"
+        f"augment={args.augment} cap={args.cap} mu={args.mu} t_max={args.t_max}"
     )
 
     def model_factory(key):
@@ -85,6 +92,7 @@ def main():
             arch=args.arch,
             augment=args.augment,
             cap=args.cap,
+            kinetic=args.mu > 0,
         )
 
     def loaders_factory(seed):
@@ -95,6 +103,7 @@ def main():
         task_loss_fn=ce_loss,
         score_fn=accuracy,
         lam=args.lam,
+        mu=args.mu,
         log_every=args.log_every,
     )
     lam_str = f"{args.lam:.10f}".rstrip("0").rstrip(".")
@@ -116,11 +125,14 @@ def main():
     if (args.arch, args.augment, args.cap) != ("conv", 0, None):
         # only when set, so checkpoints of the default model still resume
         config |= dict(arch=args.arch, augment=args.augment, cap=args.cap)
+    if args.mu:
+        config |= dict(mu=args.mu)
     # the default model keeps its old file names
     name = args.model
     name += "-anode" if args.arch == "anode" else ""
     name += f"-aug{args.augment}" if args.augment else ""
     name += f"-cap{args.cap:g}" if args.cap is not None else ""
+    name += f"-ke{args.mu:g}" if args.mu else ""
     name += f"-T{args.t_max:g}" if args.t_max != 1.0 else ""
     rows, _ = train_sweep(
         model_factory,
