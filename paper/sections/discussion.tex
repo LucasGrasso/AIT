@@ -11,6 +11,6 @@ With the cross-entropy as the loss, \(p^* \propto \pi\, e^{-\ell_t/\beta}\) puts
 To stop earlier, the halting unit would have to know that the classifier is right before the classifier is confident.
 But any information in the state that predicts whether the classifier is right is available to the classifier too, which would then be confident on exactly those inputs: for a calibrated classifier, its confidence is already the best causal estimate of being right.
 A learned halting rule can therefore at best match a confidence threshold, at a higher training cost, and could only improve on it where the classifier's confidence is miscalibrated.
-In our experiments with neural CDEs on time-series classification, which we do not report here, neither AIT nor SAIT improved on a confidence threshold tuned on validation data.
+The delayed-reveal experiments of Section~\ref{sec:exp-reveal} bear this out: trained on the threshold's own classifier, SAIT's halting unit reaches its optimum and lands on the threshold, and with the 0-1 error the much earlier optimum is out of its reach.
 
 AIT and SAIT thus remain of interest where an input-dependent end time is needed for what a model can represent, as on the annuli task, rather than as a way to save computation.

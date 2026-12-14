@@ -1,8 +1,11 @@
 The experiments were carried out in the \texttt{jax} \citep{jax2018github} python framework.
-We used \texttt{diffrax} \citep{kidger2021on}, with the Tsit5 solver \citep{tsitouras2011runge}, to solve ODEs.
-All computations used 64-bit precision, and the solver used relative and absolute tolerances of \(10^{-5}\).
+We used \texttt{diffrax} \citep{kidger2021on} to solve ODEs, with the Tsit5 solver \citep{tsitouras2011runge} and relative and absolute tolerances of \(10^{-5}\) on the annuli task (the solver of Section~\ref{sec:exp-reveal} is given there).
+All computations used 64-bit precision.
 Neural Networks were defined using \texttt{equinox} \citep{kidger2021equinox}.
 All networks were trained using the ADAM \citep{kingma2017adammethodstochasticoptimization} optimizer with a learning rate of 0.001.
 
 \subsection{Concentric Annuli} \label{sec:exp-annuli}
 \input{sections/experiments/annuli}
+
+\subsection{Delayed reveal: learning when to stop reading} \label{sec:exp-reveal}
+\input{sections/experiments/reveal}

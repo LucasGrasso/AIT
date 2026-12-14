@@ -111,6 +111,7 @@
 	We also introduce \textit{Stochastic AIT} (SAIT), a continuous-time analogue of PonderNet in which the halting time is random and the model is trained on the expected loss, and derive its optimal halting distribution in closed form.
 	On the concentric annuli task, both let a NODE represent a function that a fixed-time NODE cannot.
 	However, penalizing the integration time of a NODE does not save computation: by rescaling time, the penalty can be met by speeding up the vector field, which leaves the outputs and the number of solver steps unchanged.
+	In neural controlled differential equations, where stopping earlier means reading less of a series, neither method beats stopping when a classifier's confidence crosses a threshold on a synthetic task with known stopping times; SAIT's halting unit, trained alone on the threshold's classifier, reaches its optimum and matches the threshold, because the expected cross-entropy waits for confidence.
 	We close by explaining why neither method is a good way to save computation or data in practice.
 \end{abstract}
 
