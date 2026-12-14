@@ -51,15 +51,16 @@ Without time input, adaptive halting with an endpoint readout solved none of 40 
 Adaptive halting with an endpoint readout therefore solves \(g^{(1)}\) when the vector field and halting unit receive time, but not when they do not.
 This is consistent with the input-dependent end time acting together with the time input to augment the state.
 
-SAIT (Section~\ref{sec:sait}), with the same vector field, halting network and readout, a prior of rate \(r=2\), \(\beta=0.01\) and the readout taken at the median halting time, solved \(g^{(1)}\) in 7 of 10 runs (Table~\ref{tab:ablation}).
-The runs it fails sit on the NODE's plateau and share their seeds with failed AIT runs.
-Training on the expected loss over a random halting time thus finds the same input-dependent solution almost as often as AIT with an endpoint readout.
+SAIT (Section~\ref{sec:sait}), with the same vector field, halting network and readout, \(\beta=0.01\) and the readout taken at the median halting time, solved \(g^{(1)}\) in 4, 7, 8 and 8 of 10 runs for prior rates \(r \in \{1, 2, 4, 8\}\) (Table~\ref{tab:ablation}).
+A faster prior, which pushes the halting mass earlier, helps: its median halting time falls from 0.74 at \(r=1\) to 0.37 at \(r=8\).
+The runs it fails sit on the NODE's plateau, and two of them fail at every rate and for AIT too.
+Training on the expected loss over a random halting time thus finds the same input-dependent solution about as often as AIT with an endpoint readout.
 
 \begin{table}
 	\centering
 	\small
 	\caption{Ablation on \(g^{(1)}\): number of runs (out of 10) with at least 99\% test accuracy after 100 epochs. \emph{Halting} marks whether the event terminates integration at \(T^*\); without it, integration runs to \(T_{\max}\), there is no ponder penalty and a single result is given.
-		All rows but the fourth receive \(t\) as input. SAIT has no time penalty and is read at its median halting time.
+		All rows but the fourth receive \(t\) as input. SAIT has no time penalty: its columns are prior rates \(r = 1, 2, 4, 8\) instead of \(\lambda\), and it is read at its median halting time.
 	}
 	\label{tab:ablation}
 	\begin{tabular}{llccccc}
@@ -74,7 +75,7 @@ Training on the expected loss over a random halting time thus finds the same inp
 		\midrule
 		AIT-NODE, no \(t\) input & yes     & endpoint   & 0                                               & 0           & 0           & 0           \\
 		\midrule
-		SAIT (\(r=2\))           & random  & endpoint   & \multicolumn{4}{c}{7 (no \(\lambda\))}                                                      \\
+		SAIT, by \(r = 1, 2, 4, 8\) & random  & endpoint   & 4                                               & 7           & 8           & 8           \\
 		\bottomrule
 	\end{tabular}
 \end{table}
