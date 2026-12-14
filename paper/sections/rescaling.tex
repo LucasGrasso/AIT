@@ -17,7 +17,7 @@ An explicit Runge--Kutta method with error control applied to the rescaled probl
 With the same tolerances, the controller therefore accepts the same sequence of steps, up to the choice of the initial step and the step-size limits.
 Shrinking \(T^*\) by rescaling saves no computation: it only makes the vector field faster.
 Penalising \(T^*\) thus rewards the network for compressing the same trajectory into less time.
-On the trained annuli models of Section~\ref{sec:exp-annuli}, running the field (and AIT's halting rate) \(c \in \{2, 4, 10\}\) times faster divides the integration time by \(c\) and multiplies the field's speed by \(c\), while the solver steps stay at exactly 10.05 (NODE) and 13.74 (AIT, \(\lambda=10^{-2}\)) per input and the outputs change by at most \(2\times10^{-6}\), the tolerance of the event's root finder.
+On the trained annuli models of Section~\ref{sec:exp-annuli}, running the field (and AIT's halting rate) \(c \in \{2, 4, 10\}\) times faster divides the integration time by \(c\) and multiplies the field's speed by \(c\), while the solver steps stay at exactly 10.05 (NODE) and 13.74 (AIT, \(\lambda=10^{-2}\)) per input and the outputs change by at most \(2.2\times10^{-6}\), within the tolerance \(10^{-5}\) of the event's root finder.
 The argument does not involve AIT specifically; it applies to any method that learns or penalises the integration time of a NODE whose field receives time as input, including SAIT (Section~\ref{sec:sait}), and approximately to any field expressive enough to scale its own output.
 Path length \(\int \lVert f\rVert\, dt\) does not fix it either, since it is invariant to the rescaling.
 
