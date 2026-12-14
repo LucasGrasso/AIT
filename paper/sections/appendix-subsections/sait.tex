@@ -7,7 +7,7 @@ Since \(\log p(t) = \log h(t) - \Lambda(t)\), the KL term of Eq.~\eqref{eq:sait}
 and \(\mathbb{E}[\tau] = \int_0^T S(t)\, dt\).
 Both integrals, and the expected loss, are solved with the state as extra scalar components of the ODE.
 
-\paragraph{A time penalty is a faster prior.}
+We note that a time penalty is a faster prior.
 Let \(\pi_r\) denote the prior of rate \(r\) and \(r' = r + \lambda/\beta\).
 Comparing the two KL terms point by point,
 \begin{equation}
@@ -19,5 +19,4 @@ so that
 \end{equation}
 A penalty \(\lambda\,\mathbb{E}[\tau]\) is therefore a prior of rate \(r'\) plus a term that penalises halting before \(T\), and we leave it out.
 
-\paragraph{Implementation.}
-The hazard is \(\mathrm{softplus}(\mathrm{MLP}) + 10^{-6}\), which keeps \(\log h\) finite.
+Implementation-wise, the hazard is \(\mathrm{softplus}(\mathrm{MLP}) + 10^{-6}\), which keeps \(\log h\) finite.
