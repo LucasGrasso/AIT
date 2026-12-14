@@ -9,10 +9,7 @@ import seaborn as sns
 
 
 def load(path):
-    df = pd.read_csv(path)
-    if "test_steps" not in df.columns:
-        df["test_steps"] = 1.0
-    return df
+    return pd.read_csv(path)
 
 
 def series_label(model, lam):

@@ -1,6 +1,5 @@
 import time
 
-import jax
 import jax.numpy as jnp
 import equinox as eqx
 
@@ -23,9 +22,6 @@ class Trainer:
                             loss is the expected task loss over the halting
                             time plus `beta * KL(p || prior)`, reported as the
                             ponder loss; lam and mu are not used.
-    args_fn(key, x)      -> extra per-batch argument for `model(x, args)`. None (the default) calls
-                            `model(x)`, so deterministic tasks are untouched and
-                            no PRNG state has to live inside the model.
     """
 
     def __init__(
@@ -37,26 +33,21 @@ class Trainer:
         mu=0.0,
         beta=None,
         log_every=10,
-        args_fn=None,
     ):
         self.optimizer = optimizer
         self.task_loss_fn = task_loss_fn
         self.score_fn = score_fn
         self.lam, self.mu, self.beta = lam, mu, beta
         self.log_every = log_every
-        self.args_fn = args_fn
-
-    def _call(self, m, x, key):
-        return m(x) if self.args_fn is None else m(x, self.args_fn(key, x))
 
     @eqx.filter_jit
-    def train_step(self, model, opt_state, x, y, key=None):
+    def train_step(self, model, opt_state, x, y):
         def loss_fn(m):
             if self.beta is not None:  # SAIT: expected loss + beta KL
                 terms = m.loss_terms(x, y)
                 task, ponder = terms["task"].mean(), self.beta * terms["kl"].mean()
                 return task + ponder, (task, ponder)
-            res = self._call(m, x, key)
+            res = m(x)
             out, T = res[0], res[1]
             task = self.task_loss_fn(out, y)
             ponder = self.lam * T.mean()
@@ -72,8 +63,8 @@ class Trainer:
         return eqx.apply_updates(model, updates), opt_state, task, ponder
 
     @eqx.filter_jit
-    def eval_step(self, model, x, y, key=None):
-        out, T, steps = self._call(model, x, key)[:3]
+    def eval_step(self, model, x, y):
+        out, T, steps = model(x)[:3]
         task_sum = self.task_loss_fn(out, y) * y.shape[0]
         score_sum, _ = self.score_fn(out, y)
         return score_sum, task_sum, T.sum(), steps.sum()
@@ -87,14 +78,8 @@ class Trainer:
         model_name,
         run_idx,
         logger,
-        key=None,
     ):
         opt_state = self.optimizer.init(eqx.filter(model, eqx.is_array))
-        if self.args_fn is not None and key is None:
-            raise ValueError("Trainer(args_fn=...) needs a `key` to draw args from")
-        # eval reuses one fixed key every epoch so the score curve reflects the
-        # model improving, not the noise redrawing.
-        train_key, eval_key = (None, None) if key is None else jax.random.split(key)
         rows = []
         for epoch in range(epochs):
             t0 = time.time()
@@ -102,12 +87,7 @@ class Trainer:
             task_acc = ponder_acc = jnp.array(0.0)
             for xb, yb in train_loader:
                 x, y = to_jax(xb, yb)
-                step_key = None
-                if train_key is not None:
-                    train_key, step_key = jax.random.split(train_key)
-                model, opt_state, task, ponder = self.train_step(
-                    model, opt_state, x, y, step_key
-                )
+                model, opt_state, task, ponder = self.train_step(model, opt_state, x, y)
                 task_acc = task_acc + task
                 ponder_acc = ponder_acc + ponder
             n = len(train_loader)
@@ -116,7 +96,7 @@ class Trainer:
             score_acc = task_eval = T_acc = steps_acc = jnp.array(0.0)
             for xb, yb in test_loader:
                 x, y = to_jax(xb, yb)
-                score_sum, task_sum, Ts, steps = self.eval_step(model, x, y, eval_key)
+                score_sum, task_sum, Ts, steps = self.eval_step(model, x, y)
                 score_acc = score_acc + score_sum
                 task_eval = task_eval + task_sum
                 T_acc = T_acc + Ts

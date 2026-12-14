@@ -15,7 +15,6 @@ def base_parser(description="", model_choices=("ait", "node")):
         default=True,
         help="concat t into the vector field input",
     )
-    p.add_argument("--subset", type=int, default=None)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--runs", type=int, default=3)
     p.add_argument("--log-every", type=int, default=10)

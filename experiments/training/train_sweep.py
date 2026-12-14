@@ -24,9 +24,8 @@ def train_sweep(model_factory, loaders_factory, config, trainer, logger):
     all_rows = []
     models = []
     for run_idx in range(config["runs"]):
-        model_key, data_key, train_key = jax.random.split(
-            jax.random.fold_in(root, run_idx), 3
-        )
+        # the third key is unused; kept so each run's seeds match earlier results
+        model_key, data_key, _ = jax.random.split(jax.random.fold_in(root, run_idx), 3)
         model = model_factory(model_key)
         logger.info(
             f"=== run {run_idx + 1}/{config['runs']} | params {nparams(model):,} ==="
@@ -40,7 +39,6 @@ def train_sweep(model_factory, loaders_factory, config, trainer, logger):
             config["model"],
             run_idx,
             logger,
-            key=train_key,
         )
         all_rows.extend(rows)
         models.append(model)
