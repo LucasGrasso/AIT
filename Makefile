@@ -3,6 +3,7 @@
 # make train|plot|reproduce [EXP_NAME]   (default: g1 g2 reveal)
 # make format [SENTENCES=0]
 # make paper
+# make arxiv
 #
 # Experiments and their plots are defined in experiments/resolve_experiment.sh.
 # train runs the NODE and the AIT lambda sweep; for g1 also the AIT ablation
@@ -14,10 +15,12 @@
 # format runs latexindent (tlmgr install latexindent) on paper/**/*.tex with
 # .latexindent.yaml; SENTENCES=0 only indents and keeps the line breaks.
 # paper builds paper/aitnode.pdf with latexmk, using the figures in plots/.
+# arxiv builds the paper, then build/arxiv.zip (sources, .bbl, figures) and
+# checks that it compiles on its own, as arXiv does.
 
 SENTENCES ?= 1
 
-TARGETS := setup test train plot reproduce format paper
+TARGETS := setup test train plot reproduce format paper arxiv
 EXTRA := $(filter-out $(TARGETS),$(MAKECMDGOALS))
 EXPS := $(or $(EXTRA),g1 g2 reveal)
 
@@ -53,6 +56,9 @@ format:
 # -cd runs inside paper/, which the relative figure and section paths expect.
 paper:
 	latexmk -cd -pdf -interaction=nonstopmode -halt-on-error paper/aitnode.tex
+
+arxiv: paper
+	bash scripts/make_arxiv.sh
 
 # EXP_NAME reaches make as an extra goal: ignore it, but fail if given alone.
 $(EXTRA):
