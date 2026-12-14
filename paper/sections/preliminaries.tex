@@ -55,3 +55,18 @@ through a hyperparameter $\lambda \geq 0$:
 	\hat{\mathcal{L}} = \mathcal{L} + \lambda \sum_{k=1}^{K} \rho_k .
 \end{equation}
 ACT is deterministic and differentiable.
+
+\subsection{PonderNet} \label{seq:pondernet}
+PonderNet \citep{banino2021pondernetlearningponder} makes the number of steps of ACT a random variable.
+At each step \(n\) the network outputs a prediction \(\hat{y}_n\) and a conditional halting probability \(\lambda_n \in [0,1]\), the probability of halting at step \(n\) given that it has not halted before (not to be confused with the ponder penalty \(\lambda\) of ACT and AIT).
+The probability of halting exactly at step \(n\) is then
+\begin{equation}
+	p_n = \lambda_n \prod_{j=1}^{n-1} (1 - \lambda_j),
+\end{equation}
+a geometric-like distribution over the steps, truncated at a maximum number of steps \(N\).
+Instead of a mean-field output, PonderNet is trained on the expected loss over the halting step, regularised towards a geometric prior \(p_G(\lambda_p)\), \(p_G(n) = \lambda_p (1-\lambda_p)^{n-1}\), whose parameter \(\lambda_p\) sets the expected number of steps \(1/\lambda_p\):
+\begin{equation}
+	\hat{\mathcal{L}} = \sum_{n=1}^{N} p_n\, \mathcal{L}(y, \hat{y}_n) + \beta\, \mathrm{KL}\big(p_n \,\|\, p_G(\lambda_p)\big).
+\end{equation}
+The prediction at every step is thus trained, weighted by how likely the network is to halt there, and the halting probabilities receive gradient from every step.
+At test time the halting step is sampled: at each step the network halts with probability \(\lambda_n\).
