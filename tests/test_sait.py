@@ -71,3 +71,24 @@ def test_predict_stops_at_quantile():
     _, T, _ = model(0.1)(X0, q=0.5)
     np.testing.assert_allclose(T, T_MAX)
 
+
+
+class ReadoutHazard(ODEFn):
+    """A hazard that is the readout itself: h = head(z) = z(t) = t + 1."""
+
+    def __call__(self, t, x, args=None, readout=None):
+        return readout[0]
+
+
+def test_metric_and_readout_feedback():
+    """With h = 1 + t: Lambda = t + t^2 / 2, S = exp(-Lambda); a constant metric
+    of 1 integrates to 1, and E[tau] = int_0^1 S dt."""
+    m = StochasticAIT(Const(jnp.array([1.0])), ReadoutHazard(), lambda z: z, sq_loss,
+                      t_max=T_MAX, tol=1e-10, metric=lambda out, y: jnp.asarray(1.0),
+                      readout_feedback=True)
+    terms = m.loss_terms(jnp.ones((2, 1)), jnp.zeros((2, 1)))
+    np.testing.assert_allclose(terms["metric"], 1.0, rtol=1e-8)
+    t = np.linspace(0.0, T_MAX, 200_001)
+    np.testing.assert_allclose(terms["time"], np.trapezoid(np.exp(-(t + t**2 / 2)), t), rtol=1e-7)
+    _, T, _ = m(jnp.ones((2, 1)), q=0.5)  # t + t^2 / 2 = log 2
+    np.testing.assert_allclose(T, -1 + np.sqrt(1 + 2 * np.log(2)), rtol=1e-7)
