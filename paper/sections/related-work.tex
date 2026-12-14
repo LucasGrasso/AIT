@@ -6,3 +6,6 @@ On the other hand, the Learnable Final-Time NODE (LFT-NODE) \citep{9927282} refo
 They make the final integration time an explicit, learnable parameter of the neural network.
 While it relaxes the fixed-time constraint, it does not learn a per-input specific integration time, and also does not dynamically halt based on the specific difficulty of the input currently passing through the network.
 Finally, the adaptive-depth Neural ODE \citep{massaroli2021dissectingneuralodes} determines a per-input integration time with a trainable neural network, but the integration time depends only on the initial state, not the whole state trajectory.
+
+\citet{finlay2020trainneuralodeworld} showed that penalising the kinetic energy of the vector field yields NODEs that need far fewer solver steps, by favouring straight, constant-speed trajectories.
+We use their kinetic penalty for a different purpose: to stop a learned halting time from being met by speeding up the dynamics (Section~\ref{sec:rescaling}).

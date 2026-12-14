@@ -16,6 +16,13 @@ class Trainer:
     score_fn(out, y)     -> (agg_sum, count)  addable over batches
     lam                  -> weight of the ponder penalty `lam * T.mean()`;
                             NODE runs pass lam=0.
+    mu                   -> weight of the kinetic penalty `mu * E.mean()`, for
+                            models built with kinetic=True, which return the
+                            kinetic energy E as a fourth output.
+    beta                 -> SAIT models (with a `loss_terms(x, y)` method): the
+                            loss is the expected task loss over the halting
+                            time plus `beta * KL(p || prior)`, reported as the
+                            ponder loss; lam and mu are not used.
     args_fn(key, x)      -> extra per-batch argument for `model(x, args)`. None (the default) calls
                             `model(x)`, so deterministic tasks are untouched and
                             no PRNG state has to live inside the model.
@@ -27,13 +34,15 @@ class Trainer:
         task_loss_fn,
         score_fn,
         lam=0.0,
+        mu=0.0,
+        beta=None,
         log_every=10,
         args_fn=None,
     ):
         self.optimizer = optimizer
         self.task_loss_fn = task_loss_fn
         self.score_fn = score_fn
-        self.lam = lam
+        self.lam, self.mu, self.beta = lam, mu, beta
         self.log_every = log_every
         self.args_fn = args_fn
 
@@ -43,10 +52,18 @@ class Trainer:
     @eqx.filter_jit
     def train_step(self, model, opt_state, x, y, key=None):
         def loss_fn(m):
-            out, T, _ = self._call(m, x, key)
+            if self.beta is not None:  # SAIT: expected loss + beta KL
+                terms = m.loss_terms(x, y)
+                task, ponder = terms["task"].mean(), self.beta * terms["kl"].mean()
+                return task + ponder, (task, ponder)
+            res = self._call(m, x, key)
+            out, T = res[0], res[1]
             task = self.task_loss_fn(out, y)
             ponder = self.lam * T.mean()
-            return task + ponder, (task, ponder)
+            loss = task + ponder
+            if len(res) > 3:  # kinetic energy, from models built with kinetic=True
+                loss = loss + self.mu * res[3].mean()
+            return loss, (task, ponder)
 
         (_, (task, ponder)), grads = eqx.filter_value_and_grad(loss_fn, has_aux=True)(
             model
@@ -56,7 +73,7 @@ class Trainer:
 
     @eqx.filter_jit
     def eval_step(self, model, x, y, key=None):
-        out, T, steps = self._call(model, x, key)
+        out, T, steps = self._call(model, x, key)[:3]
         task_sum = self.task_loss_fn(out, y) * y.shape[0]
         score_sum, _ = self.score_fn(out, y)
         return score_sum, task_sum, T.sum(), steps.sum()
@@ -111,6 +128,8 @@ class Trainer:
                 model=model_name,
                 epoch=epoch,
                 lam=self.lam,
+                **({"mu": self.mu} if self.mu else {}),
+                **({"beta": self.beta} if self.beta is not None else {}),
                 task_loss=float(task_acc) / n,
                 ponder_loss=float(ponder_acc) / n,
                 test_score=float(score_acc) / total,

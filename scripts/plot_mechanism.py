@@ -59,11 +59,7 @@ def solve(ode, x0, saveat):
     x0 = jnp.array([x0])
     if isinstance(ode, AITNeuralODE):
         t1, y0 = ode.t_max, (x0, jnp.zeros(()), jnp.zeros_like(x0))
-        event = (
-            dfx.Event(ode._cond, optx.Newton(rtol=ode.tol, atol=ode.tol))
-            if ode.terminate
-            else None
-        )
+        event = dfx.Event(ode._cond, optx.Newton(rtol=ode.tol, atol=ode.tol))
     else:
         t1, y0, event = ode.T, x0, None
     sol = dfx.diffeqsolve(

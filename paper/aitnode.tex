@@ -109,6 +109,10 @@
 	This work introduces \textit{Adaptive Integration Time} (AIT), a method that allows Neural Ordinary Differential Equations (NODEs) to dynamically learn a per-input integration time.
 	AIT augments the ODE state with a learned halting unit whose accumulated activation triggers a solver event that terminates integration, yielding a per-input continuous depth.
 	The mechanism is deterministic, differentiable, applicable to any NODE, and trained with a regularization term that penalizes longer integration times.
+	We also introduce \textit{Stochastic AIT} (SAIT), a continuous-time analogue of PonderNet in which the halting time is random and the model is trained on the expected loss, and derive its optimal halting distribution in closed form.
+	On the concentric annuli task, both let a NODE represent a function that a fixed-time NODE cannot.
+	However, penalizing the integration time of a NODE does not save computation: by rescaling time, the penalty can be met by speeding up the vector field, which leaves the outputs and the number of solver steps unchanged.
+	We close by explaining why neither method is a good way to save computation or data in practice.
 \end{abstract}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -126,7 +130,7 @@
 \section{Preliminaries}
 \input{sections/preliminaries}
 
-\section{Adaptive Integration Time (AIT)}
+\section{Adaptive Integration Time (AIT)} \label{sec:ait}
 \input{sections/ait}
 
 %-----------------------------------------------------
@@ -139,8 +143,20 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\section{Integration time is not computation: time rescaling} \label{sec:rescaling}
+\input{sections/rescaling}
+
+
+\section{Stochastic AIT (SAIT)} \label{sec:sait}
+\input{sections/sait}
+
+
 \section{Experiments}
 \input{sections/experiments}
+
+
+\section{Why these are not good ideas} \label{sec:discussion}
+\input{sections/discussion}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 

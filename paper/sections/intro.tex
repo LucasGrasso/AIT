@@ -11,4 +11,11 @@ The resulting continuous halting distribution is then used to define a mean-fiel
 
 We encourage the network to use less computation by penalizing the integration time, used here as a proxy for cost.
 
+We also define \textit{Stochastic AIT} (SAIT), a continuous-time analogue of PonderNet, in which the halting unit is a hazard rate, the halting time is random, and the model is trained on the expected loss over it (Section~\ref{sec:sait}).
+Its optimal halting distribution has a closed form.
+On the concentric annuli task, both AIT and SAIT let a NODE represent a function that a fixed-time NODE cannot (Section~\ref{sec:exp-annuli}).
+
+However, the integration time of a NODE is not a measure of computation: by rescaling time, any halting time can be shrunk by speeding up the vector field, with no change in outputs and no change in the number of adaptive solver steps (Section~\ref{sec:rescaling}).
+We close by explaining why neither AIT nor SAIT is a good way to save computation or data (Section~\ref{sec:discussion}).
+
 Previous work \citep{chen2021learningneuraleventfunctions} allows for differentiation through event functions, so this allows for the differentiation of our approach (Appendix~\ref{sec:gradient_analysis}).

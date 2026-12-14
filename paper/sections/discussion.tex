@@ -1,0 +1,16 @@
+AIT and SAIT work as mechanisms: both learn an input-dependent integration time, and on the annuli task this lets a NODE represent a function that a fixed-time NODE cannot.
+As ways to save computation or data, however, neither is a good idea, for two reasons.
+
+First, in a NODE the integration time is not computation (Section~\ref{sec:rescaling}).
+Penalising \(T^*\), or the expected halting time through SAIT's prior, rewards the network for traversing the same trajectory faster, with the same outputs and the same number of solver steps.
+Only a constraint on the speed of the dynamics, such as the kinetic-energy penalty, turns the penalty into a cost; the halting time then becomes proportional to the length of the path, so per-input halting pays off only when inputs need paths of very different lengths, at the price of tuning both \(\lambda\) and \(\mu\).
+
+Second, where time cannot be rescaled, as in neural controlled differential equations \citep{kidger2020neuralcontrolleddifferentialequations}, stopping earlier does mean reading less of a series, but a learned halting rule then competes with a much simpler one: stop when the classifier's confidence crosses a threshold, as early-exit networks do \citep{teerapittayanon2016branchynet}.
+SAIT's optimal halting distribution (Eq.~\eqref{eq:pstar}) shows why it is hard to beat.
+With the cross-entropy as the loss, \(p^* \propto \pi\, e^{-\ell_t/\beta}\) puts its mass where the loss is small, that is, where the classifier is confident, which is where a confidence threshold stops.
+To stop earlier, the halting unit would have to know that the classifier is right before the classifier is confident.
+But any information in the state that predicts whether the classifier is right is available to the classifier too, which would then be confident on exactly those inputs: for a calibrated classifier, its confidence is already the best causal estimate of being right.
+A learned halting rule can therefore at best match a confidence threshold, at a higher training cost, and could only improve on it where the classifier's confidence is miscalibrated.
+In our experiments with neural CDEs on time-series classification, which we do not report here, neither AIT nor SAIT improved on a confidence threshold tuned on validation data.
+
+AIT and SAIT thus remain of interest where an input-dependent end time is needed for what a model can represent, as on the annuli task, rather than as a way to save computation.

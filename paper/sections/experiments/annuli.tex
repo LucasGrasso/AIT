@@ -45,18 +45,21 @@ In one dimension the NODE trajectories cannot cross, so its end states keep the 
 Using \textit{AIT-NODE}, both sides of the outer class end up on the same side of the decision boundary.
 The halting times do not simply follow the class, since the outer inputs shown with negative \(x\) halt much earlier than those with positive \(x\).
 
-To separate the halting event, the readout and the time input, we trained three further AIT variants on \(g^{(1)}\) with the same settings (\hyperref[tab:ablation]{Table \ref{tab:ablation}}).
-A weighted mean-field readout without halting solved 3 of 10 runs, and halting with an endpoint readout solved 8 or 9, more than the combination used so far.
+To separate the readout and the time input, we trained two further AIT variants on \(g^{(1)}\) with the same settings (\hyperref[tab:ablation]{Table \ref{tab:ablation}}).
+Halting with an endpoint readout solved 8 or 9 runs, more than the combination used so far.
 Without time input, adaptive halting with an endpoint readout solved none of 40 runs, as did the fixed-time NODE.
 Adaptive halting with an endpoint readout therefore solves \(g^{(1)}\) when the vector field and halting unit receive time, but not when they do not.
 This is consistent with the input-dependent end time acting together with the time input to augment the state.
+
+SAIT (Section~\ref{sec:sait}), with the same vector field, halting network and readout, a prior of rate \(r=2\), \(\beta=0.01\) and the readout taken at the median halting time, solved \(g^{(1)}\) in 7 of 10 runs (Table~\ref{tab:ablation}).
+The runs it fails sit on the NODE's plateau and share their seeds with failed AIT runs.
+Training on the expected loss over a random halting time thus finds the same input-dependent solution almost as often as AIT with an endpoint readout.
 
 \begin{table}
 	\centering
 	\small
 	\caption{Ablation on \(g^{(1)}\): number of runs (out of 10) with at least 99\% test accuracy after 100 epochs. \emph{Halting} marks whether the event terminates integration at \(T^*\); without it, integration runs to \(T_{\max}\), there is no ponder penalty and a single result is given.
-		The fixed-time mean-field readout is not normalized since \(A(T_{\max})>1\).
-		The first four rows receive \(t\) as input.
+		All rows but the fourth receive \(t\) as input. SAIT has no time penalty and is read at its median halting time.
 	}
 	\label{tab:ablation}
 	\begin{tabular}{llccccc}
@@ -66,11 +69,12 @@ This is consistent with the input-dependent end time acting together with the ti
 		Model                    & Halting & Readout    & \(10^{-4}\)                                     & \(10^{-3}\) & \(10^{-2}\) & \(10^{-1}\) \\
 		\midrule
 		NODE                     & no      & endpoint   & \multicolumn{4}{c}{0}                                                                     \\
-		Fixed-time AIT           & no      & mean field & \multicolumn{4}{c}{3}                                                                     \\
 		AIT-NODE                 & yes     & mean field & 4                                               & 4           & 5           & 4           \\
 		AIT-NODE                 & yes     & endpoint   & 9                                               & 9           & 9           & 8           \\
 		\midrule
 		AIT-NODE, no \(t\) input & yes     & endpoint   & 0                                               & 0           & 0           & 0           \\
+		\midrule
+		SAIT (\(r=2\))           & random  & endpoint   & \multicolumn{4}{c}{7 (no \(\lambda\))}                                                      \\
 		\bottomrule
 	\end{tabular}
 \end{table}

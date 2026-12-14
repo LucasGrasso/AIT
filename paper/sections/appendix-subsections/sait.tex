@@ -1,0 +1,23 @@
+Take \(t_0 = 0\) and write \(T = T_{\max}\).
+The prior \(\pi\) has density \(r e^{-rt}\) on \([0, T)\) and an atom \(e^{-rT}\) at \(T\); the halting distribution \(p\) has density \(h(t) S(t)\) on \([0, T)\) and an atom \(S(T)\) at \(T\).
+Since \(\log p(t) = \log h(t) - \Lambda(t)\), the KL term of Eq.~\eqref{eq:sait} is
+\begin{equation}
+	\mathrm{KL}(p \,\|\, \pi) = \int_0^T p(t) \big( \log h(t) - \Lambda(t) - \log r + r t \big)\, dt + S(T) \big( -\Lambda(T) + r T \big),
+\end{equation}
+and \(\mathbb{E}[\tau] = \int_0^T S(t)\, dt\).
+Both integrals, and the expected loss, are solved with the state as extra scalar components of the ODE.
+
+\paragraph{A time penalty is a faster prior.}
+Let \(\pi_r\) denote the prior of rate \(r\) and \(r' = r + \lambda/\beta\).
+Comparing the two KL terms point by point,
+\begin{equation}
+	\mathrm{KL}(p \,\|\, \pi_{r'}) - \mathrm{KL}(p \,\|\, \pi_r) = -\log\frac{r'}{r}\,\big(1 - S(T)\big) + (r' - r)\, \mathbb{E}[\tau],
+\end{equation}
+so that
+\begin{equation}
+	\beta\, \mathrm{KL}(p \,\|\, \pi_r) + \lambda\, \mathbb{E}[\tau] = \beta\, \mathrm{KL}(p \,\|\, \pi_{r'}) + \beta \log\frac{r'}{r}\, \big(1 - S(T)\big).
+\end{equation}
+A penalty \(\lambda\,\mathbb{E}[\tau]\) is therefore a prior of rate \(r'\) plus a term that penalises halting before \(T\), and we leave it out.
+
+\paragraph{Implementation.}
+The hazard is \(\mathrm{softplus}(\mathrm{MLP}) + 10^{-6}\), which keeps \(\log h\) finite.
