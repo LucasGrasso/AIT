@@ -1,20 +1,26 @@
 [project]
 name = "ait"
 version = "0.1.0"
-description = "Add your description here"
+description = "Adaptive Integration Time (AIT) and Stochastic AIT for Neural ODEs, in JAX"
 requires-python = ">=3.11,<3.12"
 readme = "README.md"
 dependencies = [
     "diffrax>=0.7.2",
     "equinox>=0.13.8",
     "jax>=0.10.1",
+    "jaxtyping>=0.3",
     "matplotlib>=3.11.0",
     "numpy>=2.4.6",
     "optax>=0.2.8",
     "optimistix>=0.1.0",
+    "pandas>=2.0",
     "seaborn>=0.13.2",
     "torch>=2.12.0",
 ]
+
+[dependency-groups]
+# installed by `uv sync` (and so `make setup`); needed for `make test`
+dev = ["pytest>=8.0"]
 
 [project.optional-dependencies]
 # GPU support, opt-in: `uv sync --extra cuda`. See README for platform notes.
@@ -23,6 +29,3 @@ cuda = ["jax[cuda13]>=0.10.1"]
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
-
-[tool.setuptools.packages.find]
-where = ["src"]
