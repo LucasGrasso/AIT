@@ -30,6 +30,7 @@ dependencies = [
     { name = "optax" },
     { name = "optimistix" },
     { name = "pandas" },
+    { name = "scipy" },
     { name = "seaborn" },
     { name = "torch" },
 ]
@@ -56,6 +57,7 @@ requires-dist = [
     { name = "optax", specifier = ">=0.2.8" },
     { name = "optimistix", specifier = ">=0.1.0" },
     { name = "pandas", specifier = ">=2.0" },
+    { name = "scipy", specifier = ">=1.10" },
     { name = "seaborn", specifier = ">=0.13.2" },
     { name = "torch", specifier = ">=2.12.0" },
 ]

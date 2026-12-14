@@ -52,8 +52,8 @@ NODE baseline and the AIT-NODE lambda sweep and draw the plots:
 
 ```bash
 make setup
-make reproduce      # default experiments: g1 g2
-make reproduce g2   # a single experiment: g<dim>, for dim 1-9
+make reproduce          # default experiments: g1 g2 reveal
+make reproduce g2       # a single experiment: g<dim>, for dim 1-9, or reveal
 ```
 
 For `g1`, `make train` also runs the AIT ablation (endpoint readout, with and
@@ -63,6 +63,14 @@ measurement of the paper. `make train` and `make plot` run each step on its own
 and take the same experiment names. This overwrites the matching files in
 `results/`, `models/` and `plots/`. The plots drawn for each experiment are
 listed in `experiments/resolve_experiment.sh`.
+
+`reveal` is the neural CDE experiment on a synthetic time-series task in which
+the class of each series appears at a known time (`experiments/reveal`). Its
+training takes several hours on a CPU (`experiments/run_reveal.sh train`);
+`make plot reveal` evaluates the models, runs the diagnostics, draws
+`plots/reveal.png` and prints the paper's tables. The committed models were
+trained with JAX 0.10.2 on a CPU (SAIT) or on a GPU (the other models), so a
+rerun matches them closely but not to the last digit.
 
 Run the tests with `make test`, and build the paper with `make paper`.
 

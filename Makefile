@@ -1,6 +1,6 @@
 # make setup [CUDA=1]
 # make test
-# make train|plot|reproduce [EXP_NAME]   (default: g1 g2)
+# make train|plot|reproduce [EXP_NAME]   (default: g1 g2 reveal)
 # make format [SENTENCES=0]
 # make paper
 #
@@ -8,6 +8,9 @@
 # train runs the NODE and the AIT lambda sweep; for g1 also the AIT ablation
 # (endpoint readout, with and without time input) and SAIT. plot draws the
 # figures and, for g1, prints the ablation table and the rescaling measurement.
+# reveal is the neural CDE experiment (experiments/run_reveal.sh): its training
+# takes hours on a CPU; plot evaluates, diagnoses, draws plots/reveal.png and
+# prints the paper's tables.
 # format runs latexindent (tlmgr install latexindent) on paper/**/*.tex with
 # .latexindent.yaml; SENTENCES=0 only indents and keeps the line breaks.
 # paper builds paper/aitnode.pdf with latexmk, using the figures in plots/.
@@ -16,7 +19,7 @@ SENTENCES ?= 1
 
 TARGETS := setup test train plot reproduce format paper
 EXTRA := $(filter-out $(TARGETS),$(MAKECMDGOALS))
-EXPS := $(or $(EXTRA),g1 g2)
+EXPS := $(or $(EXTRA),g1 g2 reveal)
 
 .PHONY: $(TARGETS) $(EXTRA)
 .NOTPARALLEL:
@@ -29,6 +32,7 @@ test:
 
 train:
 	set -e; for e in $(EXPS); do \
+		if [ $$e = reveal ]; then bash experiments/run_reveal.sh train; continue; fi; \
 		bash experiments/run_node.sh $$e; bash experiments/run_ait.sh $$e; \
 		if [ $$e = g1 ]; then \
 			bash experiments/run_ablation.sh g1; bash experiments/run_ablation.sh g1 notime; \
@@ -37,7 +41,9 @@ train:
 	done
 
 plot:
-	set -e; for e in $(EXPS); do bash experiments/run_plot.sh $$e; done
+	set -e; for e in $(EXPS); do \
+		if [ $$e = reveal ]; then bash experiments/run_reveal.sh plots; else bash experiments/run_plot.sh $$e; fi; \
+	done
 
 reproduce: train plot
 
