@@ -10,6 +10,9 @@ resolve_experiment() {
     lambdas=(0.0001 0.001 0.01 0.1)
 		tag="annuli${1#g}d"
 		plots=(plot_experiments)
+		# g1: the mechanism figure, the ablation table (needs `make train g1`,
+		# which also runs the ablation and SAIT) and the rescaling measurement
+		if [[ "$1" == g1 ]]; then plots+=(plot_mechanism ablation_table rescaling); fi
 		# halting maps need a 2D input
 		if [[ "$1" == g2 ]]; then plots+=(plot_halting_map); fi
 		;;

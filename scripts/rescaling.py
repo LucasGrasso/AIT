@@ -4,9 +4,10 @@ same trajectory in 1/c of the time. The outputs and the adaptive solver's
 steps should not change, while the integration time shrinks by 1/c and the
 field's speed grows by c.
 
-    uv run --no-sync python -m scripts.rescaling [--lam 0.01]
+    uv run --no-sync python -m scripts.rescaling [annuli1d] [--lam 0.01] [--models-dir models]
+        [--out results/rescaling_annuli1d.csv]
 
-Prints a table and writes results/rescaling_annuli1d.csv.
+Prints a table and writes it as CSV.
 """
 
 import argparse
@@ -53,14 +54,19 @@ def rescale(model, c):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("experiment", nargs="?", default="annuli1d", choices=["annuli1d"],
+                   help="the 1D annuli models (the only ones it uses)")
     p.add_argument("--lam", type=float, default=0.01, help="the AIT model")
+    p.add_argument("--models-dir", default="models")
+    p.add_argument("--out", default=os.path.join("results", "rescaling_annuli1d.csv"))
     args = p.parse_args()
     x, _ = gd(1000, 2000, d=1, rng=12345)
     x = jnp.asarray(x)
     build = lambda **hp: VecODEModel(jax.random.PRNGKey(0), **hp)
     rows = []
-    for name, path in (("node", "models/node_annuli1d_0.eqx"),
-                       (f"ait_{args.lam:g}", f"models/ait_annuli1d_{args.lam:g}.eqx")):
+    for name, file in (("node", "node_annuli1d_0.eqx"),
+                       (f"ait_{args.lam:g}", f"ait_annuli1d_{args.lam:g}.eqx")):
+        path = os.path.join(args.models_dir, file)
         model, _ = load_model(path, build)
         base = None
         for c in SPEEDUPS:
@@ -77,7 +83,7 @@ def main():
     for r in rows:
         print(f"{r['model']:10s} c={r['c']:4g}  T {r['T_mean']:.4f}  steps {r['steps_mean']:.2f}  "
               f"speed(t=0) {r['rms_speed_t0']:.3f}  max |output change| {r['max_output_change']:.1e}")
-    save_csv(rows, os.path.join("results", "rescaling_annuli1d.csv"), get_logger("rescaling"))
+    save_csv(rows, args.out, get_logger("rescaling"))
 
 
 if __name__ == "__main__":
