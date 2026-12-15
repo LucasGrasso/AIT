@@ -1,9 +1,9 @@
 version: 1
 
 project:
-  title: Adaptive Integration Time for Neural ODEs
+  title: Adaptive Integration Time for Neural Differential Equations: Halting and Its Limits
   github: https://github.com/LucasGrasso/AIT
-  description: Adaptive Integration Time (AIT) allows Neural Ordinary Differential Equations (NODEs) to decide dynamically on how long to integrate for each input.
+  description: Adaptive Integration Time (AIT) and Stochastic AIT (SAIT) let Neural Ordinary Differential Equations (NODEs) decide how long to integrate for each input, and why that does not save computation.
   authors:
     - name: Lucas Grasso Ramos
   toc:
