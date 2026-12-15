@@ -3,10 +3,10 @@
 
 <div align="center">
 
-# Adaptive Integration Time for Neural ODEs
+# Adaptive Integration Time for Neural Differential Equations: Halting and Its Limits
 
 </div>
-<p align="center">Jax Implementation of the Adaptive Integration Time (AIT) algorithm for Neural ODEs.</p>
+<p align="center">Jax implementation of Adaptive Integration Time (AIT) and Stochastic AIT (SAIT) for Neural Differential Equations, and the code to reproduce the experiments of the paper.</p>
 
 ## Requirements
 
@@ -80,7 +80,7 @@ If you found this useful, please cite as:
 
 ```bibtex
 @misc{grassoramos2026ait,
-  title  = {Adaptive Integration Time for Neural ODEs},
+  title  = {Adaptive Integration Time for Neural Differential Equations: Halting and Its Limits},
   author = {Grasso Ramos, Lucas},
   year   = {2026},
   month  = aug,
