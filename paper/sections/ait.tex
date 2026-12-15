@@ -5,7 +5,7 @@ Whereas the Neural Event ODE models a sequence of events, each triggering an ins
 \hyperref[fig:mechanism]{Fig.
 	\ref{fig:mechanism}} contrasts the resulting method with a fixed-time NODE.
 
-\begin{wrapfigure}{r}{0.45\textwidth}
+\begin{wrapfigure}{r}{0.40\textwidth}
 	\vspace{-\intextsep}
 	\centering
 	\includegraphics[width=\linewidth]{mechanism-ait_annuli1d_0.01.png}
@@ -17,7 +17,7 @@ Whereas the Neural Event ODE models a sequence of events, each triggering an ins
 	\label{fig:mechanism}
 \end{wrapfigure}
 
-We know nothing \textit{a priori} about the optimal halting time, so we model its instantaneous halting rate as a neural network \(h:\mathbb{R}^d \times \mathbb{R} \times \mathbb{R}^q \rightarrow \mathbb{R}_{> 0}\) parametrized by \(\psi \in \mathbb{R}^q\).
+We know nothing \textit{a priori} about the optimal halting time, so we model its instantaneous halting rate as a neural network \(h:\mathbb{R}^d \times \mathbb{R} \times \mathbb{R}^q \rightarrow \mathbb{R}_{> 0}\) parametrised by \(\psi \in \mathbb{R}^q\).
 We define \(\Theta=\left[\theta, \psi\right]\).
 The continuous accumulator \(A(x(t),t)\) is the integral of the halting rate:
 
@@ -70,7 +70,7 @@ And we can obtain the output \(x\), the accumulated halting probability and the 
 	T^*, z(T^*) = ODESolveEvent(z(t_0), F, g, t_0, \Theta, \emptyset).
 \end{equation}
 
-One can now return the state of the trajectory at the end time, \(x(T^*)\) or the mean-field or expected output over the halting probability distribution (as per \citep{graves2017adaptivecomputationtimerecurrent}) \(\bar{x}(T^*)\).
+One can now return the state of the trajectory at the end time, \(x(T^*)\) or the mean-field or expected output over the halting probability distribution (as per \citet{graves2017adaptivecomputationtimerecurrent}) \(\bar{x}(T^*)\).
 We follow the latter approach in all experiments.
 
 We define the \textit{AIT-NODE} as an extended NODE with the AIT method.

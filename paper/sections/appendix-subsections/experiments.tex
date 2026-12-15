@@ -4,7 +4,7 @@ The experiments were carried out in the \texttt{jax} \citep{jax2018github} pytho
 We used \texttt{diffrax} \citep{kidger2021on} to solve ODEs, with the Tsit5 solver \citep{tsitouras2011runge} and relative and absolute tolerances of \(10^{-5}\) on the annuli task (the solver of the delayed-reveal task is given below).
 All computations used 64-bit precision.
 Neural Networks were defined using \texttt{equinox} \citep{kidger2021equinox}.
-Unless stated otherwise, networks were trained using the ADAM \citep{kingma2017adammethodstochasticoptimization} optimizer with a learning rate of 0.001.
+Unless stated otherwise, networks were trained using the ADAM \citep{kingma2017adammethodstochasticoptimization} optimiser with a learning rate of 0.001.
 
 For the concentric annuli, we used \(r_1=0.5, r_2=1, r_3=1.5\) and defined \(f\) as a depth 2 MLP with a hidden dimension of 64 and tanh activation.
 \(h\) was defined similarly but with depth 1.
@@ -15,7 +15,7 @@ Each dataset has a training and a test set, sampled independently and uniformly 
 Smooth \(L^1\) loss was used for training and models were scored using sign-accuracy on the test set.
 A batch size of 256 was used.
 We set \(T_{\max}=1\).
-The NODE baseline uses the same vector field \(f\), readout, loss, optimizer, batch size, solver and number of epochs as AIT-NODE, with a fixed integration time \(T=T_{\max}=1\) (and no halting unit or ponder penalty).
+The NODE baseline uses the same vector field \(f\), readout, loss, optimiser, batch size, solver and number of epochs as AIT-NODE, with a fixed integration time \(T=T_{\max}=1\) (and no halting unit or ponder penalty).
 SAIT uses the same vector field, halting network and readout, \(\beta=0.01\), and the readout taken at the median halting time.
 
 For the delayed reveal, each series has two channels on \(t\in[0,1]\) (100 samples, time as a third channel), \(x(t) = 0.3\, W(t) + 3 \max(t - \tau, 0)\, u_k\) with \(\tau \sim \mathcal{U}[0.1, 0.8]\), \(W\) a two-dimensional Brownian motion and \(u_k\) the unit vector at angle \(2\pi k/4\) for class \(k \in \{0,1,2,3\}\).
