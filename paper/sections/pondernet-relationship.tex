@@ -1,7 +1,0 @@
-SAIT is the \textit{continuous-time} analogue of \hyperref[seq:pondernet]{PonderNet}, in the same way that AIT is the analogue of ACT.
-The conditional halting probability \(\lambda_n\) of a step becomes a hazard rate, \(\lambda_n \approx h\,\Delta t\) over a short interval \(\Delta t\), so the probability of not having halted, \(\prod_{j<n}(1-\lambda_j)\), becomes \(S(t) = e^{-\Lambda(t)}\), and the halting distribution \(p_n\) becomes the density \(p(t) = h\,S(t)\).
-The geometric prior becomes the exponential prior, its parameter \(\lambda_p\) becoming the rate \(r\) (\(\lambda_p \approx r\,\Delta t\)), and the maximum number of steps \(N\) becomes \(T_{\max}\), with the mass left at \(T_{\max}\) as an atom of both the halting distribution and the prior.
-The expected loss and the KL term, sums over steps in PonderNet, become integrals that are solved alongside the state, in a single solve to \(T_{\max}\).
-Two things differ.
-In PonderNet each step is one application of the network, so the halting distribution also counts computation; in SAIT the computation is the adaptive solver's steps, which the halting time does not determine (Section~\ref{sec:rescaling}).
-And instead of sampling the halting step at test time, SAIT stops deterministically at a quantile of the halting distribution with a solver event, as AIT does.

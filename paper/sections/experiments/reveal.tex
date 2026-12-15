@@ -1,19 +1,10 @@
-The annuli task shows what AIT and SAIT can represent, but not whether a learned halting rule saves anything.
+The annuli task shows what AIT and SAIT can represent, not whether a learned halting rule saves anything.
 In a NODE integration time is not computation (Section~\ref{sec:rescaling}), so we test the halting rules in a neural controlled differential equation (CDE) \citep{kidger2020neuralcontrolleddifferentialequations}, where the hidden state is driven by an interpolated path \(X\) of an observed series, \(dz = g(z)\,\frac{dX}{dt}(t)\, dt\), and \(t\) is data time: stopping earlier means reading less of the series, and time cannot be rescaled.
-To know the right stopping time of every input, we built a synthetic task in which the class of each series appears at a known time \(\tau\) that differs between series.
-Each series has two channels on \(t\in[0,1]\) (100 samples, time as a third channel),
-\begin{equation}
-	x(t) = 0.3\, W(t) + 3 \max(t - \tau, 0)\, u_k, \qquad \tau \sim \mathcal{U}[0.1, 0.8],
-\end{equation}
-where \(W\) is a two-dimensional Brownian motion and \(u_k\) the unit vector at angle \(2\pi k/4\) for class \(k \in \{0,1,2,3\}\).
-Before \(\tau\) a series carries no information about its class; after \(\tau\) it drifts in the class direction, and knowing \(\tau\), the direction of \(x(\tau + 0.1) - x(\tau)\) already gives the class 98\% of the time.
-We generated 3000 series, split 70/15/15 and stratified by class.
 
-The CDE has a 32-dimensional state and an MLP \(g\) (3 hidden layers of width 32, ReLU, tanh output), and the path is interpolated with backward Hermite cubics so that a decision at time \(t\) does not see ahead.
-We train with the recipe of \citet{kidger2020neuralcontrolleddifferentialequations}: Adam with learning rate \(10^{-3}\) (100 times larger for the readout), batch size 32, the learning rate divided by 10 on a 10-epoch validation plateau, early stopping after 50 epochs without training improvement, and the weights with the best validation accuracy; Dopri5 with tolerances \(10^{-3}\), 64-bit precision, 5 runs per setting.
-We compare fixed prefixes (the CDE trained and evaluated up to \(T \in \{0.3, 0.5, 0.7, 0.9, 1\}\)), AIT with an endpoint readout for \(\lambda\) from 0.01 to 2, SAIT (each model evaluated at the quantiles \(q\) from 0.1 to 0.99), and a confidence threshold: one CDE trained with the cross-entropy averaged over a grid of times (every 0.05), which at test time stops at the first grid time where its maximum softmax probability reaches a threshold.
-The \textit{oracle} stops that classifier at the first grid time from which its prediction stays correct; it uses the label and bounds what any stopping rule could do with that classifier.
-Besides accuracy, fraction read and solver steps, we measure how well each rule's stopping time follows \(\tau\): the Spearman correlation \(\rho\) between the two over the test series, and the median of the stopping time minus \(\tau\).
+To know the right stopping time of every input, each series of our synthetic task carries its class from a known time \(\tau \sim \mathcal{U}[0.1, 0.8]\): before \(\tau\) it is Brownian noise, after \(\tau\) it drifts towards one of four class directions (Appendix~\ref{sec:exp-details}).
+We compare fixed prefixes, AIT with an endpoint readout, SAIT, and a confidence threshold: a CDE trained on the cross-entropy at a grid of times that stops when its maximum softmax probability reaches a threshold.
+The \textit{oracle} stops that classifier at the first grid time from which it stays correct, using the label, and bounds what any stopping rule can do with it.
+We report accuracy, the fraction of the series read, and how well the stopping time follows \(\tau\): its Spearman correlation \(\rho\) with \(\tau\) and the median of the stopping time minus \(\tau\).
 
 \begin{figure}
 	\centering
@@ -26,72 +17,14 @@ Besides accuracy, fraction read and solver steps, we measure how well each rule'
 	\label{fig:reveal}
 \end{figure}
 
-\begin{table}
-	\centering
-	\small
-	\caption{Delayed reveal, test set, mean over 5 runs. SAIT models stop at \(q=0.5\). \(\rho\) is the Spearman correlation between the stopping time and \(\tau\); ``Stop \(-\,\tau\)'' the median over test series of the stopping time minus \(\tau\).}
-	\label{tab:reveal}
-	\begin{tabular}{llccccc}
-		\toprule
-		Method               & Setting                       & Acc. (\%) & Read & Steps & \(\rho\) & Stop \(-\,\tau\) \\
-		\midrule
-		Fixed prefix         & \(T=1\)                       & 99.4      & 1.00 & 32.4  & --       & --               \\
-		                     & \(T=0.9\)                     & 98.1      & 0.90 & 26.6  & --       & --               \\
-		AIT                  & \(\lambda=0.01\)              & 99.0      & 1.00 & 26.5  & 0.08     & 0.56             \\
-		                     & \(\lambda=0.7\)               & 98.9      & 0.96 & 26.3  & 0.19     & 0.51             \\
-		                     & \(\lambda=2\)                 & 31.1      & 0.27 & 7.0   & 0.01     & \(-0.17\)        \\
-		SAIT                 & \(r=8,\ \beta=0.1\)           & 99.2      & 0.86 & 58.5  & 0.57     & 0.37             \\
-		                     & \(r=24,\ \beta=0.1\)          & 96.4      & 0.78 & 72.2  & 0.74     & 0.31             \\
-		Confidence threshold & \(0.9\)                       & 98.2      & 0.76 & 23.0  & 0.69     & 0.29             \\
-		                     & \(0.95\)                      & 99.1      & 0.80 & 24.5  & 0.67     & 0.32             \\
-		Oracle               &                               & 99.4      & 0.53 & 15.5  & 0.72     & 0.10             \\
-		\midrule
-		SAIT, frozen         & \(r=16,\ \beta=0.01\), conf.  & 99.3      & 0.85 & 29.5  & 0.69     & 0.39             \\
-		                     & \(r=8,\ \beta=0.1\), conf.    & 98.7      & 0.82 & 27.0  & 0.76     & 0.35             \\
-		SAIT, frozen, 0-1    & \(r=8,\ \beta=0.1\), conf.    & 98.9      & 0.84 & 27.5  & 0.75     & 0.38             \\
-		                     & \(r=16,\ \beta=0.01\), conf.  & 99.2      & 0.90 & 31.5  & 0.50     & 0.43             \\
-		\bottomrule
-	\end{tabular}
-\end{table}
+AIT does not learn when to stop (Fig.~\ref{fig:reveal}, Table~\ref{tab:reveal} in the appendix).
+For \(\lambda \leq 0.7\) it reads almost every series to the end, with halting times nearly uncorrelated with \(\tau\) (\(\rho \leq 0.19\)); at \(\lambda=2\) it stops every input at about 0.3, before most reveals, at chance accuracy.
+SAIT's halting time follows \(\tau\) (\(\rho\) from 0.57 to 0.74, as high as the threshold's and the oracle's), but it stops about 0.3 after \(\tau\) whatever the prior rate, far later than its optimum (Eq.~\eqref{eq:pstar-median}: \(\tau + 0.09\) for \(r=8\)), reads more than the threshold at the same accuracy, and takes two to three times as many solver steps.
 
-AIT does not learn when to stop (Table~\ref{tab:reveal}, Figure~\ref{fig:reveal}).
-For \(\lambda \leq 0.7\) it reads almost every series to the end, with halting times that barely vary between inputs and are nearly uncorrelated with \(\tau\); at \(\lambda=2\) it stops every input at about 0.3, before most reveals, at chance accuracy.
-SAIT's halting time follows \(\tau\): \(\rho\) reaches 0.57 to 0.74, as high as the threshold's and the oracle's.
-But it stops about 0.3 after \(\tau\) whatever the prior rate, far later than its optimum (Eq.~\eqref{eq:pstar-median}: \(\tau + 0.09\) for \(r=8\), \(\tau+0.03\) for \(r=24\)), reads more than the threshold at the same accuracy, and its trained dynamics take two to three times as many solver steps.
+The classifier is not the bottleneck: following each readout along the trajectory, every model but the collapsed one is reliably right 0.06 to 0.12 after \(\tau\), close to the oracle (Table~\ref{tab:reveal-diag}).
+SAIT's own optimum \(p^*\) (Eq.~\eqref{eq:pstar}) is early too, but the learned halting time is 0.3 later.
 
-To find what limits it, we follow each trained model's readout along the whole trajectory on a grid of spacing 0.01 (Table~\ref{tab:reveal-diag}).
-For every series we record when the readout is first reliably right (from that time on its prediction stays correct), where the model stops, and the median of SAIT's optimum \(p^*\) (Eq.~\eqref{eq:pstar}) given that readout.
-Except for the collapsed AIT model at \(\lambda=2\), every readout is reliably right 0.06 to 0.12 after \(\tau\), close to the oracle: the classifier is not the bottleneck.
-SAIT's own optimum is early too: for \(r=8\), \(\beta=0.1\) it would stop at \(\tau + 0.09\) and read 41\% of each series at 100\% accuracy.
-The learned halting time is 0.3 later.
-
-We then trained SAIT's halting unit alone, on the frozen classifier behind the threshold, with that classifier's confidence and entropy as extra inputs, so that the halting unit can represent the threshold rule (\textit{frozen} in Tables~\ref{tab:reveal} and~\ref{tab:reveal-diag}).
-Now the halting unit reaches its optimum: the learned and optimal halting times agree within about 0.02.
-Its halting time follows \(\tau\) at least as well as the threshold's (\(\rho\) up to 0.76), it takes as many solver steps as the threshold, and it matches the threshold without beating it: matched on validation accuracy it reads up to 2 points more.
-The optimum itself is late with this classifier: the classifier is right 0.08 after \(\tau\), but its cross-entropy only becomes small about 0.3 later, and \(p^* \propto \pi\, e^{-\ell_t/\beta}\) waits for a small loss, that is, for confidence.
-With the same classifier, the optimal SAIT rule and the confidence threshold end up in the same place.
-
-Finally we replaced the cross-entropy in SAIT's loss by the frozen classifier's 0-1 error, so that the optimum rewards being right rather than confident (\textit{frozen, 0-1}).
-Its optimum is excellent: 0.01 to 0.06 after \(\tau\), reading 38 to 43\% of each series at 99.7 to 99.8\% accuracy, against 80\% for the threshold at 99.1\%.
-But the halting unit does not reach it: it stops 0.38 to 0.43 after \(\tau\), and matched on validation accuracy it reads on average 9 points more than the threshold.
-To stop where the classifier becomes right, the halting unit would have to predict, from the state, the time and the classifier's confidence, whether the classifier is right, without the label (Section~\ref{sec:discussion}).
-
-\begin{table}
-	\centering
-	\small
-	\caption{Delayed reveal, test set, mean over 5 runs: median over test series of the time minus \(\tau\) at which each model's own readout is first reliably right (Ready), at which it stops (Stop, \(q=0.5\) for SAIT), and of SAIT's optimum \(p^*\) given that readout, with the fraction read and the readout's accuracy at \(p^*\).}
-	\label{tab:reveal-diag}
-	\begin{tabular}{llcccc}
-		\toprule
-		Model             & Setting                       & Ready & Stop & \(p^*\) & At \(p^*\): read, acc. \\
-		\midrule
-		AIT               & \(\lambda=0.7\)               & 0.10  & 0.51 & --      & --                     \\
-		SAIT              & \(r=8,\ \beta=0.1\)           & 0.06  & 0.37 & 0.09    & 0.41, 100\%            \\
-		                  & \(r=16,\ \beta=0.01\)         & 0.09  & 0.39 & 0.03    & 0.38, 99.7\%           \\
-		SAIT, frozen      & \(r=8,\ \beta=0.1\), conf.    & 0.08  & 0.36 & 0.34    & 0.81, 99.8\%           \\
-		                  & \(r=16,\ \beta=0.01\), conf.  & 0.08  & 0.39 & 0.40    & 0.86, 99.8\%           \\
-		SAIT, frozen, 0-1 & \(r=8,\ \beta=0.1\), conf.    & 0.08  & 0.38 & 0.06    & 0.43, 99.7\%           \\
-		                  & \(r=16,\ \beta=0.01\), conf.  & 0.08  & 0.43 & 0.01    & 0.38, 99.8\%           \\
-		\bottomrule
-	\end{tabular}
-\end{table}
+Training SAIT's halting unit alone on the frozen classifier behind the threshold, with its confidence and entropy as extra inputs so that it can represent the threshold rule (\textit{frozen}), the unit reaches its optimum, within about 0.02, and matches the threshold without beating it.
+That optimum is itself late: the classifier is right 0.08 after \(\tau\), but its cross-entropy only becomes small about 0.3 later, and \(p^* \propto \pi\, e^{-\ell_t/\beta}\) waits for a small loss, that is, for confidence.
+With the frozen classifier's 0-1 error instead (\textit{frozen, 0-1}), the optimum rewards being right rather than confident and is excellent, reading 38 to 43\% of each series at 99.7 to 99.8\% accuracy against 80\% for the threshold at 99.1\%, but the halting unit does not reach it: matched on validation accuracy it reads on average 9 points more than the threshold.
+Section~\ref{sec:discussion} explains why.

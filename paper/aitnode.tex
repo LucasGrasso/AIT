@@ -1,51 +1,9 @@
 \documentclass{article}
 
-% if you need to pass options to natbib, use, e.g.:
-%     \PassOptionsToPackage{numbers, compress}{natbib}
-% before loading neurips_2026
-
-% The authors should use one of these tracks.
-% Before accepting by the NeurIPS conference, select one of the options below.
-% 0. "default" for submission
-% \usepackage{neurips_2026}
-% the "default" option is equal to the "main" option, which is used for the Main Track with double-blind reviewing.
-% 1. "main" option is used for the Main Track
-%  \usepackage[main]{neurips_2026}
-% 2. "position" option is used for the Position Paper Track
-%  \usepackage[position]{neurips_2026}
-% 3. "eandd" option is used for the Evaluations & Datasets Track
- % \usepackage[eandd]{neurips_2026}
-% 4. "creativeai" option is used for the Creative AI Track
-%  \usepackage[creativeai]{neurips_2026}
-% 5. "sglblindworkshop" option is used for the Workshop with single-blind reviewing
- % \usepackage[sglblindworkshop]{neurips_2026}
-% 6. "dblblindworkshop" option is used for the Workshop with double-blind reviewing
-%  \usepackage[dblblindworkshop]{neurips_2026}
-
-% After being accepted, the authors should add "final" behind the track to compile a camera-ready version.
-% 1. Main Track
- % \usepackage[main, final]{neurips_2026}
-% 2. Position Paper Track
-%  \usepackage[position, final]{neurips_2026}
-% 3. Evaluations & Datasets Track
- % \usepackage[eandd, final]{neurips_2026}
-% 4. Creative AI Track
-%  \usepackage[creativeai, final]{neurips_2026}
-% 5. Workshop with single-blind reviewing
-%  \usepackage[sglblindworkshop, final]{neurips_2026}
-% 6. Workshop with double-blind reviewing
-%  \usepackage[dblblindworkshop, final]{neurips_2026}
-% Note. For the workshop paper template, both \title{} and \workshoptitle{} are required, with the former indicating the paper title shown in the title and the latter indicating the workshop title displayed in the footnote.
-% For workshops (5., 6.), the authors should add the name of the workshop, "\workshoptitle" command is used to set the workshop title.
-% \workshoptitle{WORKSHOP TITLE}
-
-% "preprint" option is used for arXiv or other preprint submissions
-\usepackage[preprint]{neurips_2026}
-
-% to avoid loading the natbib package, add option nonatbib:
-%    \usepackage[nonatbib]{neurips_2026}
+% TMLR style. Use [preprint] for the non-anonymous preprint (no header); remove the option for the anonymous TMLR submission.
+\usepackage[preprint]{tmlr}
 \usepackage{amsmath}
-\bibliographystyle{unsrtnat}
+\bibliographystyle{tmlr}
 \usepackage[utf8]{inputenc} % allow utf-8 input
 \usepackage[T1]{fontenc}    % use 8-bit T1 fonts
 \usepackage{hyperref}       % hyperlinks
@@ -55,64 +13,27 @@
 \usepackage{microtype}      % microtypography
 \usepackage{xcolor}         % colors
 \usepackage{graphicx}
+\usepackage{float}
 \usepackage{wrapfig}      % figures with text flowing around them
 \graphicspath{ {../plots/} }
 
 
-% Note. For the workshop paper template, both \title{} and \workshoptitle{} are required, with the former indicating the paper title shown in the title and the latter indicating the workshop title displayed in the footnote. 
-\title{Halting in Neural Differential Equations and Its Limits}
+\title{Halting in Neural Differential Equations and Its Limits\thanks{Disclosure: large language models (Claude, Anthropic) were used for coding assistance, analysing results, and drafting and revising the text. The author designed the study, checked the code, results and derivations, and takes responsibility for the content.}}
 
-
-% The \author macro works with any number of authors. There are two commands
-% used to separate the names and addresses of multiple authors: \And and \AND.
-%
-% Using \And between authors leaves it to LaTeX to determine where to break the
-% lines. Using \AND forces a line break at that point. So, if LaTeX puts 3 of 4
-% authors names on the first line, and the last on the second line, try using
-% \AND instead of \And before the third author name.
-
-
-\author{%
-  Lucas Grasso Ramos \\
-  University of Buenos Aires \\
-  \texttt{lucasgrassoramos@gmail.com} \\
-  % examples of more authors
-  % \And
-  % Coauthor \\
-  % Affiliation \\
-  % Address \\
-  % \texttt{email} \\
-  % \AND
-  % Coauthor \\
-  % Affiliation \\
-  % Address \\
-  % \texttt{email} \\
-  % \And
-  % Coauthor \\
-  % Affiliation \\
-  % Address \\
-  % \texttt{email} \\
-  % \And
-  % Coauthor \\
-  % Affiliation \\
-  % Address \\
-  % \texttt{email} \\
-}
-
+% Only shown with the [preprint] or [accepted] options; the default is anonymous.
+\author{\name Lucas Grasso Ramos \email lucasgrassoramos@gmail.com \\
+      \addr University of Buenos Aires}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-	This work introduces \textit{Adaptive Integration Time} (AIT), a method that allows Neural Ordinary Differential Equations (NODEs) to dynamically learn a per-input integration time.
-	AIT augments the ODE state with a learned halting unit whose accumulated activation triggers a solver event that terminates integration, yielding a per-input continuous depth.
-	The mechanism is deterministic, differentiable, applicable to any NODE, and trained with a regularization term that penalizes longer integration times.
-	We also introduce \textit{Stochastic AIT} (SAIT), a continuous-time analogue of PonderNet in which the halting time is random and the model is trained on the expected loss, and derive its optimal halting distribution in closed form.
-	On the concentric annuli task, both let a NODE represent a function that a fixed-time NODE cannot.
-	However, penalizing the integration time of a NODE does not save computation: by rescaling time, the penalty can be met by speeding up the vector field, which leaves the outputs and the number of solver steps unchanged.
-	In neural controlled differential equations, where stopping earlier means reading less of a series, neither method beats stopping when a classifier's confidence crosses a threshold on a synthetic task with known stopping times; SAIT's halting unit, trained alone on the threshold's classifier, reaches its optimum and matches the threshold, because the expected cross-entropy waits for confidence.
-	We close by explaining why neither method is a good way to save computation or data in practice.
+	We introduce \textit{Adaptive Integration Time} (AIT), which lets a Neural ODE learn a per-input integration time: a learned halting unit triggers a solver event that terminates integration.
+	We also introduce \textit{Stochastic AIT} (SAIT), a continuous-time analogue of PonderNet with a closed-form optimal halting distribution.
+	Both let a NODE represent a function that a fixed-time NODE cannot.
+	However, penalizing integration time does not save computation: by rescaling time, the penalty is met by speeding up the vector field, leaving the outputs and the number of solver steps unchanged.
+	In neural controlled differential equations, where stopping earlier means reading less of a series, neither method beats stopping when a classifier's confidence crosses a threshold, and we explain why.
 \end{abstract}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -122,12 +43,7 @@
 
 %-----------------------------------------------------
 
-\section{Related Work}
-\input{sections/related-work}
-
-%-----------------------------------------------------
-
-\section{Preliminaries}
+\section{Preliminaries} \label{sec:prelim}
 \input{sections/preliminaries}
 
 \section{Adaptive Integration Time (AIT)} \label{sec:ait}
@@ -138,9 +54,6 @@
 \subsection{Limiting integration time}
 \input{sections/limiting-integration}
 
-\subsection{Relationship to ACT}
-\input{sections/act-relationship}
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \section{Integration time is not computation: time rescaling} \label{sec:rescaling}
@@ -150,9 +63,6 @@
 \section{Stochastic AIT (SAIT)} \label{sec:sait}
 \input{sections/sait}
 
-\subsection{Relationship to PonderNet}
-\input{sections/pondernet-relationship}
-
 
 \section{Experiments}
 \input{sections/experiments}
@@ -160,6 +70,11 @@
 
 \section{Why these are not good ideas} \label{sec:discussion}
 \input{sections/discussion}
+
+%-----------------------------------------------------
+
+\section{Related Work} \label{sec:related}
+\input{sections/related-work}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 

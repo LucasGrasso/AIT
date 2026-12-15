@@ -1,0 +1,102 @@
+\subsubsection{Experimental details} \label{sec:exp-details}
+
+The experiments were carried out in the \texttt{jax} \citep{jax2018github} python framework.
+We used \texttt{diffrax} \citep{kidger2021on} to solve ODEs, with the Tsit5 solver \citep{tsitouras2011runge} and relative and absolute tolerances of \(10^{-5}\) on the annuli task (the solver of the delayed-reveal task is given below).
+All computations used 64-bit precision.
+Neural Networks were defined using \texttt{equinox} \citep{kidger2021equinox}.
+Unless stated otherwise, networks were trained using the ADAM \citep{kingma2017adammethodstochasticoptimization} optimizer with a learning rate of 0.001.
+
+For the concentric annuli, we used \(r_1=0.5, r_2=1, r_3=1.5\) and defined \(f\) as a depth 2 MLP with a hidden dimension of 64 and tanh activation.
+\(h\) was defined similarly but with depth 1.
+The time was concatenated to the state.
+A linear readout \(\mathbb{R}^d\to\mathbb{R}\) was applied to the model output (\(\bar{x}(T^*)\) for AIT-NODE and \(x(T)\) for the NODE).
+All experiments were run 10 times for 100 epochs, each run with a different random initialisation and dataset.
+Each dataset has a training and a test set, sampled independently and uniformly in volume from the same distribution, with 1000 points in the inner ball (\(\|x\|\leq r_1\)) and 2000 in the outer annulus (\(r_2\leq\|x\|\leq r_3\)) each.
+Smooth \(L^1\) loss was used for training and models were scored using sign-accuracy on the test set.
+A batch size of 256 was used.
+We set \(T_{\max}=1\).
+The NODE baseline uses the same vector field \(f\), readout, loss, optimizer, batch size, solver and number of epochs as AIT-NODE, with a fixed integration time \(T=T_{\max}=1\) (and no halting unit or ponder penalty).
+SAIT uses the same vector field, halting network and readout, \(\beta=0.01\), and the readout taken at the median halting time.
+
+For the delayed reveal, each series has two channels on \(t\in[0,1]\) (100 samples, time as a third channel), \(x(t) = 0.3\, W(t) + 3 \max(t - \tau, 0)\, u_k\) with \(\tau \sim \mathcal{U}[0.1, 0.8]\), \(W\) a two-dimensional Brownian motion and \(u_k\) the unit vector at angle \(2\pi k/4\) for class \(k \in \{0,1,2,3\}\).
+Knowing \(\tau\), the direction of \(x(\tau + 0.1) - x(\tau)\) already gives the class 98\% of the time.
+We generated 3000 series, split 70/15/15 and stratified by class.
+
+The CDE has a 32-dimensional state and an MLP \(g\) (3 hidden layers of width 32, ReLU, tanh output), and the path is interpolated with backward Hermite cubics so that a decision at time \(t\) does not see ahead.
+We train with the recipe of \citet{kidger2020neuralcontrolleddifferentialequations}: Adam with learning rate \(10^{-3}\) (100 times larger for the readout), batch size 32, the learning rate divided by 10 on a 10-epoch validation plateau, early stopping after 50 epochs without training improvement, and the weights with the best validation accuracy; Dopri5 with tolerances \(10^{-3}\), 64-bit precision, 5 runs per setting.
+The compared rules are fixed prefixes (the CDE trained and evaluated up to \(T \in \{0.3, 0.5, 0.7, 0.9, 1\}\)), AIT with an endpoint readout for \(\lambda\) from 0.01 to 2, SAIT (each model evaluated at the quantiles \(q\) from 0.1 to 0.99), and a confidence threshold: one CDE trained with the cross-entropy averaged over a grid of times (every 0.05), which at test time stops at the first grid time where its maximum softmax probability reaches a threshold.
+The \textit{oracle} stops that classifier at the first grid time from which its prediction stays correct; it uses the label and bounds what any stopping rule could do with that classifier.
+
+\subsubsection{Additional results: concentric annuli}
+\begin{table}[H]
+	\centering
+	\small
+	\caption{Ablation on \(g^{(1)}\): number of runs (out of 10) with at least 99\% test accuracy after 100 epochs. \emph{Halting} marks whether the event terminates integration at \(T^*\); without it, integration runs to \(T_{\max}\), there is no ponder penalty and a single result is given.
+		All rows but the fourth receive \(t\) as input. SAIT has no time penalty: its columns are prior rates \(r = 1, 2, 4, 8\) instead of \(\lambda\), and it is read at its median halting time.
+	}
+	\label{tab:ablation}
+	\begin{tabular}{llccccc}
+		\toprule
+		                         &         &            & \multicolumn{4}{c}{Solved runs, by \(\lambda\)}                                           \\
+		\cmidrule(lr){4-7}
+		Model                    & Halting & Readout    & \(10^{-4}\)                                     & \(10^{-3}\) & \(10^{-2}\) & \(10^{-1}\) \\
+		\midrule
+		NODE                     & no      & endpoint   & \multicolumn{4}{c}{0}                                                                     \\
+		AIT-NODE                 & yes     & mean field & 4                                               & 4           & 5           & 4           \\
+		AIT-NODE                 & yes     & endpoint   & 9                                               & 9           & 9           & 8           \\
+		\midrule
+		AIT-NODE, no \(t\) input & yes     & endpoint   & 0                                               & 0           & 0           & 0           \\
+		\midrule
+		SAIT, by \(r = 1, 2, 4, 8\) & random  & endpoint   & 4                                               & 7           & 8           & 8           \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\subsubsection{Additional results: delayed reveal}
+\begin{table}[H]
+	\centering
+	\small
+	\caption{Delayed reveal, test set, mean over 5 runs. SAIT models stop at \(q=0.5\). \(\rho\) is the Spearman correlation between the stopping time and \(\tau\); ``Stop \(-\,\tau\)'' the median over test series of the stopping time minus \(\tau\).}
+	\label{tab:reveal}
+	\begin{tabular}{llccccc}
+		\toprule
+		Method               & Setting                       & Acc. (\%) & Read & Steps & \(\rho\) & Stop \(-\,\tau\) \\
+		\midrule
+		Fixed prefix         & \(T=1\)                       & 99.4      & 1.00 & 32.4  & --       & --               \\
+		                     & \(T=0.9\)                     & 98.1      & 0.90 & 26.6  & --       & --               \\
+		AIT                  & \(\lambda=0.01\)              & 99.0      & 1.00 & 26.5  & 0.08     & 0.56             \\
+		                     & \(\lambda=0.7\)               & 98.9      & 0.96 & 26.3  & 0.19     & 0.51             \\
+		                     & \(\lambda=2\)                 & 31.1      & 0.27 & 7.0   & 0.01     & \(-0.17\)        \\
+		SAIT                 & \(r=8,\ \beta=0.1\)           & 99.2      & 0.86 & 58.5  & 0.57     & 0.37             \\
+		                     & \(r=24,\ \beta=0.1\)          & 96.4      & 0.78 & 72.2  & 0.74     & 0.31             \\
+		Confidence threshold & \(0.9\)                       & 98.2      & 0.76 & 23.0  & 0.69     & 0.29             \\
+		                     & \(0.95\)                      & 99.1      & 0.80 & 24.5  & 0.67     & 0.32             \\
+		Oracle               &                               & 99.4      & 0.53 & 15.5  & 0.72     & 0.10             \\
+		\midrule
+		SAIT, frozen         & \(r=16,\ \beta=0.01\), conf.  & 99.3      & 0.85 & 29.5  & 0.69     & 0.39             \\
+		                     & \(r=8,\ \beta=0.1\), conf.    & 98.7      & 0.82 & 27.0  & 0.76     & 0.35             \\
+		SAIT, frozen, 0-1    & \(r=8,\ \beta=0.1\), conf.    & 98.9      & 0.84 & 27.5  & 0.75     & 0.38             \\
+		                     & \(r=16,\ \beta=0.01\), conf.  & 99.2      & 0.90 & 31.5  & 0.50     & 0.43             \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\small
+	\caption{Delayed reveal, test set, mean over 5 runs: median over test series of the time minus \(\tau\) at which each model's own readout is first reliably right (Ready), at which it stops (Stop, \(q=0.5\) for SAIT), and of SAIT's optimum \(p^*\) given that readout, with the fraction read and the readout's accuracy at \(p^*\).}
+	\label{tab:reveal-diag}
+	\begin{tabular}{llcccc}
+		\toprule
+		Model             & Setting                       & Ready & Stop & \(p^*\) & At \(p^*\): read, acc. \\
+		\midrule
+		AIT               & \(\lambda=0.7\)               & 0.10  & 0.51 & --      & --                     \\
+		SAIT              & \(r=8,\ \beta=0.1\)           & 0.06  & 0.37 & 0.09    & 0.41, 100\%            \\
+		                  & \(r=16,\ \beta=0.01\)         & 0.09  & 0.39 & 0.03    & 0.38, 99.7\%           \\
+		SAIT, frozen      & \(r=8,\ \beta=0.1\), conf.    & 0.08  & 0.36 & 0.34    & 0.81, 99.8\%           \\
+		                  & \(r=16,\ \beta=0.01\), conf.  & 0.08  & 0.39 & 0.40    & 0.86, 99.8\%           \\
+		SAIT, frozen, 0-1 & \(r=8,\ \beta=0.1\), conf.    & 0.08  & 0.38 & 0.06    & 0.43, 99.7\%           \\
+		                  & \(r=16,\ \beta=0.01\), conf.  & 0.08  & 0.43 & 0.01    & 0.38, 99.8\%           \\
+		\bottomrule
+	\end{tabular}
+\end{table}

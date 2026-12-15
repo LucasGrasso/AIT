@@ -15,8 +15,8 @@ We also define \textit{Stochastic AIT} (SAIT), a continuous-time analogue of Pon
 Its optimal halting distribution has a closed form.
 On the concentric annuli task, both AIT and SAIT let a NODE represent a function that a fixed-time NODE cannot (Section~\ref{sec:exp-annuli}).
 
-However, the integration time of a NODE is not a measure of computation: by rescaling time, any halting time can be shrunk by speeding up the vector field, with no change in outputs and no change in the number of adaptive solver steps (Section~\ref{sec:rescaling}).
-In neural controlled differential equations, where stopping earlier does mean reading less of a series, we test both on a synthetic task in which the right stopping time of every input is known: neither beats stopping when a classifier's confidence crosses a threshold, and training SAIT's halting unit alone on that classifier shows why (Section~\ref{sec:exp-reveal}).
-We close by explaining why neither AIT nor SAIT is a good way to save computation or data (Section~\ref{sec:discussion}).
+However, the integration time of a NODE is not a measure of computation: by rescaling time, any halting time can be shrunk with no change in outputs or in the number of adaptive solver steps (Section~\ref{sec:rescaling}).
+Where time cannot be rescaled, as in neural controlled differential equations \citep{kidger2020neuralcontrolleddifferentialequations}, we test both methods on a synthetic task with known stopping times, and neither beats stopping when a classifier's confidence crosses a threshold (Section~\ref{sec:exp-reveal}).
+Section~\ref{sec:discussion} explains why.
 
 Previous work \citep{chen2021learningneuraleventfunctions} allows for differentiation through event functions, so this allows for the differentiation of our approach (Appendix~\ref{sec:gradient_analysis}).
