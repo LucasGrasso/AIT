@@ -13,7 +13,7 @@
 \citet{massaroli2021dissectingneuralodes} showed that adaptive depth can overcome this limitation, and AIT also learns an input-dependent integration time that depends on the state trajectory.
 We take \(r_1=0.5, r_2=1, r_3=1.5\), give the NODE and AIT-NODE the same vector field, readout and training (10 runs of 100 epochs, \(T_{\max}=1\); Appendix~\ref{sec:exp-details}), and call a run \emph{solved} if its test accuracy reaches 99\%.
 
-\begin{figure}
+\begin{figure}[ht]
 	\centering
 	\includegraphics[width=\linewidth]{annuli1d.png}
 	\caption{
@@ -51,7 +51,7 @@ In the best run for each \(\lambda\), AIT-NODE integrates the ``trapped'' inner 
 
 \begin{figure}[ht]
 	\centering
-	\includegraphics[width=\linewidth]{halting_maps-annuli2d.png}
+	\includegraphics[width=0.75\linewidth]{halting_maps-annuli2d.png}
 	\caption{
 		\textbf{Left:} \(T^*\) heatmap for the inputs of \(g^{(2)}\). \textbf{Right:}
 		Solver steps heatmap for the inputs of \(g^{(2)}\).

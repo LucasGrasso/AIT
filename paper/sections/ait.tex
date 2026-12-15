@@ -1,11 +1,4 @@
-Consider a \hyperref[sec:prelim]{NODE}, where \(f:\mathbb{R}^d \times \mathbb{R} \times \mathbb{R}^p \rightarrow \mathbb{R}^d\) is a Neural Network parametrised by \(\theta \in \mathbb{R}^p \).
-We wish to learn the per-input halting or integration time \(T^*\).
-To do so, we build on the event-handling framework of the Neural Event ODE \citep{chen2021learningneuraleventfunctions}, which provides differentiable integration up to event locations defined by an event function \(g\).
-Whereas the Neural Event ODE models a sequence of events, each triggering an instantaneous state update, we use this machinery in a restricted form: a single terminal event that halts integration, with no instantaneous jump.
-\hyperref[fig:mechanism]{Fig.
-	\ref{fig:mechanism}} contrasts the resulting method with a fixed-time NODE.
-
-\begin{wrapfigure}{r}{0.40\textwidth}
+\begin{wrapfigure}{r}{0.35\textwidth}
 	\vspace{-\intextsep}
 	\centering
 	\includegraphics[width=\linewidth]{mechanism-ait_annuli1d_0.01.png}
@@ -16,6 +9,14 @@ Whereas the Neural Event ODE models a sequence of events, each triggering an ins
 	}
 	\label{fig:mechanism}
 \end{wrapfigure}
+
+Consider a \hyperref[sec:prelim]{NODE}, where \(f:\mathbb{R}^d \times \mathbb{R} \times \mathbb{R}^p \rightarrow \mathbb{R}^d\) is a Neural Network parametrised by \(\theta \in \mathbb{R}^p \).
+We wish to learn the per-input halting or integration time \(T^*\).
+To do so, we build on the event-handling framework of the Neural Event ODE \citep{chen2021learningneuraleventfunctions}, which provides differentiable integration up to event locations defined by an event function \(g\).
+Whereas the Neural Event ODE models a sequence of events, each triggering an instantaneous state update, we use this machinery in a restricted form: a single terminal event that halts integration, with no instantaneous jump.
+\hyperref[fig:mechanism]{Fig.
+	\ref{fig:mechanism}} contrasts the resulting method with a fixed-time NODE.
+
 
 We know nothing \textit{a priori} about the optimal halting time, so we model its instantaneous halting rate as a neural network \(h:\mathbb{R}^d \times \mathbb{R} \times \mathbb{R}^q \rightarrow \mathbb{R}_{> 0}\) parametrised by \(\psi \in \mathbb{R}^q\).
 We define \(\Theta=\left[\theta, \psi\right]\).
