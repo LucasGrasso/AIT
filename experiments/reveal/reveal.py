@@ -23,12 +23,16 @@ import jax
 from ..logger import get_logger
 from ..training import load_model, save_csv, save_model
 from ..training.train_sweep import nparams, torch_seed
-from .data import CHANNELS, LENGTH, N_CLASSES, get_loaders
+from . import data
 from .model import MODELS, build_classifier, ce_loss, last_accuracy, prefix_loss
 from .recipe import PlateauTrainer, PonderObjective, SAITObjective
 
-RESULTS = os.path.join("results", "reveal")
-MODELS_DIR = os.path.join("models", "reveal")
+def paths(ds):
+    """(results directory, checkpoint directory) of a dataset module."""
+    return os.path.join("results", ds.NAME), os.path.join("models", ds.NAME)
+
+
+RESULTS, MODELS_DIR = paths(data)
 
 
 def parser():
@@ -70,10 +74,10 @@ def tag(a):
     return {"ait": f"ait_{a.lam:g}", "node": f"node-T{a.T:g}", "prefix": "prefix"}[a.model]
 
 
-def hyperparams(a):
+def hyperparams(a, ds=data):
     """What build_classifier needs (and, for SAIT, beta, which the diagnostics
     read), stored in every checkpoint."""
-    hp = dict(length=LENGTH, channels=CHANNELS, n_classes=N_CLASSES, model=a.model,
+    hp = dict(length=ds.length(), channels=ds.CHANNELS, n_classes=ds.N_CLASSES, model=a.model,
               hidden=a.hidden, width=a.width, depth=a.depth, t_max=a.t_max, tol=a.tol)
     if a.model != "sait":
         return hp | dict(T=a.T, grid=a.grid)
@@ -99,9 +103,9 @@ def trainer(a):
                           max_epochs=a.max_epochs, log_every=a.log_every)
 
 
-def from_prefix(model, run, a):
+def from_prefix(model, run, a, models_dir=MODELS_DIR):
     """A frozen-classifier SAIT starts from prefix run `run`'s classifier."""
-    path = os.path.join(MODELS_DIR, f"prefix_run{run}.eqx")
+    path = os.path.join(models_dir, f"prefix_run{run}.eqx")
     if not os.path.exists(path):
         raise SystemExit(f"--freeze-classifier needs the trained prefix model {path}")
     prefix, hp = load_model(path, lambda **hp: build(jax.random.PRNGKey(0), **hp))
@@ -110,7 +114,9 @@ def from_prefix(model, run, a):
     return model.with_classifier(prefix.encoder, prefix.ode.f, prefix.head)
 
 
-def main():
+def main(ds=data):
+    """Train on the dataset module `ds` (this module's `data`: the reveal set)."""
+    results_dir, models_dir = paths(ds)
     p = parser()
     a = p.parse_args()
     if a.model == "sait" and a.lam != 0.0:
@@ -119,8 +125,8 @@ def main():
         p.error("--freeze-classifier needs --model sait")
     if a.hazard_loss != "ce" and not a.freeze_classifier:
         p.error("--hazard-loss error needs --freeze-classifier (it has no gradient)")
-    name, hp = tag(a), hyperparams(a)
-    logger = get_logger(f"reveal-{name}")
+    name, hp = tag(a), hyperparams(a, ds)
+    logger = get_logger(f"{ds.NAME}-{name}")
     logger.info(f"{name} | {vars(a)} | jax devices {jax.devices()}")
     fit = trainer(a)
     root = jax.random.PRNGKey(a.seed)
@@ -130,18 +136,18 @@ def main():
         model_key, data_key, _ = jax.random.split(jax.random.fold_in(root, run), 3)
         model = build(model_key, **hp)
         if a.freeze_classifier:
-            model = from_prefix(model, run, a)
+            model = from_prefix(model, run, a, models_dir)
         logger.info(f"=== run {run + 1}/{a.runs} | params {nparams(model):,} ===")
-        model, run_rows, summary = fit.fit(model, get_loaders(a.batch_size, torch_seed(data_key)),
+        model, run_rows, summary = fit.fit(model, ds.get_loaders(a.batch_size, torch_seed(data_key)),
                                            a.model, run, logger)
         rows += run_rows
         extra = (dict(prior_rate=a.prior_rate, beta=a.beta, conf_input=a.conf_input)
                  if a.model == "sait" else dict(lam=a.lam if a.model == "ait" else 0.0, T=a.T))
         summaries.append(summary | extra)
-        os.makedirs(MODELS_DIR, exist_ok=True)
-        save_model(os.path.join(MODELS_DIR, f"{name}_run{run}.eqx"), model, hp)
-    save_csv(rows, os.path.join(RESULTS, f"{name}.csv"), logger)
-    save_csv(summaries, os.path.join(RESULTS, f"{name}_summary.csv"), logger)
+        os.makedirs(models_dir, exist_ok=True)
+        save_model(os.path.join(models_dir, f"{name}_run{run}.eqx"), model, hp)
+    save_csv(rows, os.path.join(results_dir, f"{name}.csv"), logger)
+    save_csv(summaries, os.path.join(results_dir, f"{name}_summary.csv"), logger)
 
 
 if __name__ == "__main__":

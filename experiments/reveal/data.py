@@ -30,6 +30,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, TensorDataset
 
+NAME = "reveal"
 LENGTH = 100
 N_SERIES = 3000
 N_CLASSES = 4
@@ -45,6 +46,15 @@ CACHE = os.path.join(
     f"reveal_n{N_SERIES}_L{LENGTH}_k{N_CLASSES}_s{SIGMA:g}_v{SPEED:g}"
     f"_tau{TAU_MIN:g}-{TAU_MAX:g}_seed{SEED}.npz",
 )
+
+
+def length():
+    return LENGTH
+
+
+def split_end_times(d, split):
+    """Every series ends at t = 1."""
+    return np.ones(len(d[f"y_{split}"]))
 
 
 def times(length=LENGTH):

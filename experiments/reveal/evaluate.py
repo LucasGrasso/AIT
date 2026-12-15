@@ -35,9 +35,9 @@ import numpy as np
 
 from ..logger import get_logger
 from ..training import load_model, save_csv
-from .data import build
+from . import data
 from .model import build_classifier
-from .reveal import MODELS_DIR, RESULTS
+from .reveal import paths
 
 TAUS = (0.5, 0.7, 0.8, 0.9, 0.95, 0.98, 0.99, 0.995, 0.999, 1.01)  # 1.01: never stop
 QS = (0.1, 0.3, 0.5, 0.7, 0.9, 0.95, 0.99)  # SAIT: stop when P(halted) reaches q
@@ -159,17 +159,19 @@ def matched_rows(rows):
     return out
 
 
-def main():
-    logger = get_logger("reveal-eval")
-    d = build()
+def main(ds=data):
+    """Evaluate every checkpoint of the dataset module `ds`."""
+    results_dir, models_dir = paths(ds)
+    logger = get_logger(f"{ds.NAME}-eval")
+    d = ds.build()
     rows, halting = [], {}
-    for path in sorted(glob.glob(os.path.join(MODELS_DIR, "*.eqx"))):
+    for path in sorted(glob.glob(os.path.join(models_dir, "*.eqx"))):
         name = os.path.basename(path)[: -len(".eqx")]
         tag, run = name.rsplit("_run", 1)
         model, hp = load_model(path, lambda **hp: build_classifier(jax.random.PRNGKey(0), **hp))
         for split in ("val", "test"):
             coeffs, y = d[f"coeffs_{split}"], d[f"y_{split}"]
-            t_end = np.ones(len(y))
+            t_end = ds.split_end_times(d, split)
             base = dict(run=int(run), split=split)
             if hp["model"] in ("prefix", "sait"):
                 if hp["model"] == "prefix":
@@ -191,10 +193,14 @@ def main():
             if method == "ait" and split == "test":
                 halting[f"{tag}_run{run}"] = T
         logger.info(f"evaluated {name}")
-    halting["tau"] = d["tau_test"]
-    save_csv(rows, os.path.join(RESULTS, "eval.csv"), logger)
-    save_csv(matched_rows(rows), os.path.join(RESULTS, "matched.csv"), logger)
-    np.savez(os.path.join(RESULTS, "halting.npz"), y=d["y_test"], **halting)
+    if "tau_test" in d:
+        halting["tau"] = d["tau_test"]
+    else:  # series of different lengths: their number of samples and the time each one ends
+        halting["len"] = d["len_test"]
+        halting["t_end"] = ds.split_end_times(d, "test")
+    save_csv(rows, os.path.join(results_dir, "eval.csv"), logger)
+    save_csv(matched_rows(rows), os.path.join(results_dir, "matched.csv"), logger)
+    np.savez(os.path.join(results_dir, "halting.npz"), y=d["y_test"], **halting)
 
 
 if __name__ == "__main__":
