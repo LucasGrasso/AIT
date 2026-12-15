@@ -18,39 +18,18 @@ import pandas as pd
 import seaborn as sns
 
 from experiments.chartraj.data import LETTERS, all_series, build
+from scripts.curves import accuracy_curves
 
 RESULTS = os.path.join("results", "chartraj")
-STYLE = {
-    "fixed": dict(label="fixed prefix", marker="s"),
-    "threshold": dict(label="confidence threshold", marker="^"),
-    "ait": dict(label="AIT", marker="o"),
-    "oracle": dict(label="oracle (prefix model)", marker="*"),
-}
-
-
-# the SAIT settings drawn (each swept over the quantile q at which it stops)
-SAIT = ("sait-r4-b0.1", "sait-r16-b0.01")
-
-
-def curves(ax, ev, x):
-    """Bold: the mean over runs of each setting. Faint: every run."""
-    styles = list(STYLE.items()) + [
-        (m, dict(label="SAIT ($r={}$, $\\beta={}$)".format(*m[6:].split("-b")),
-                 marker="D" if i == 0 else "P"))
-        for i, m in enumerate(SAIT) if m in set(ev.method)]
-    for i, (method, style) in enumerate(styles):
-        d = ev[ev.method == method]
-        if d.empty:
-            continue
-        color = sns.color_palette("colorblind")[i]
-        for _, run in d.groupby("run"):
-            run = run.sort_values(x)
-            ax.plot(run[x], run.acc, color=color, alpha=0.25, lw=0.8,
-                    marker=style["marker"], ms=3, ls="-" if len(run) > 1 else "none")
-        mean = d.groupby("setting").agg(acc=("acc", "mean"), x=(x, "mean")).sort_values("x")
-        ax.plot(mean.x, mean.acc, color=color, lw=2, ms=6, **style)
-    ax.set_ylabel("test accuracy")
-    ax.legend(fontsize=8)
+# (method in eval.csv, label, marker); the SAIT models are swept over the quantile q
+STYLES = [
+    ("fixed", "fixed prefix", "s"),
+    ("threshold", "confidence threshold", "^"),
+    ("ait", "AIT", "o"),
+    ("oracle", "oracle (prefix model)", "*"),
+    ("sait-r4-b0.1", r"SAIT ($r=4$, $\beta=0.1$)", "D"),
+    ("sait-r16-b0.01", r"SAIT ($r=16$, $\beta=0.01$)", "P"),
+]
 
 
 def strokes(ax_grid, halting, lam, run):
@@ -83,9 +62,9 @@ def main():
     ev = ev[ev.split == "test"]
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))
-    curves(axes[0], ev, "read_mean")
+    accuracy_curves(axes[0], ev, STYLES, "read_mean")
     axes[0].set_xlabel("mean fraction of each character read")
-    curves(axes[1], ev, "steps_mean")
+    accuracy_curves(axes[1], ev, STYLES, "steps_mean")
     axes[1].set_xlabel("mean solver steps")
     fig.tight_layout()
     fig.savefig(os.path.join(args.outdir, "chartraj.png"), dpi=200)
